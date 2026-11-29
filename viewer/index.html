@@ -64,7 +64,7 @@
   --bible:#ffa066; --bible-fg:#2b1204;}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
 body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--font-ui);overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
@@ -2108,7 +2108,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v267 · 11-18 23:20</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v268 · 11-29 10:50</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -3948,7 +3948,7 @@ $('#hwpSave').addEventListener('click',()=>{hwpSave();});
 $('#hwpView').addEventListener('click',async()=>{const id=HWP.doc&&HWP.doc.id;if(await hwpSave()){const did=(HWP.doc&&HWP.doc.id)||id;hwpTeardown();renderCats();renderGrid();
   if(HWP.win&&did){location.href=hwpBase()+'?doc='+encodeURIComponent(did);return;}      /* 새 창이면 이 창에서 그 문서를 바로 열람 */
   if(did){await openDoc(did);if(!S.doc)await closeReader();}else await closeReader();}});
-window.addEventListener('beforeunload',e=>{if(HWP.open&&HWP.dirty){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{let b=false;try{b=(HWP.open&&HWP.dirty)||(!EMBED&&S&&S.doc);}catch(x){}if(b){e.preventDefault();e.returnValue='';}});
 
 /* ================= 열람실: 열기 / 닫기 ================= */
 const getAnn=i=>S.ann.pages[i]||EMPTY;
@@ -10523,7 +10523,7 @@ async function init(){
   applyTheme(themeMode()==='auto'?'':themeMode());hydrate(document);
   /* 새 버전 자동 확인: 서버에 더 새 index.html이 있으면(문서를 보고 있지 않을 때) 한 번 다시 불러온다 */
   setTimeout(async()=>{try{if(S.doc||EMBED||!navigator.onLine)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/neul-build:(\d+)/);const n=m?+m[1]:0;
-    if(n>BUILD&&sessionStorage.getItem('neul-reloaded')!==String(n)){sessionStorage.setItem('neul-reloaded',String(n));try{const rg=await navigator.serviceWorker.getRegistrations();for(const x of rg)await x.update();}catch(e){}location.reload();}}catch(e){}},5000);
+    if(S.doc)return;if(n>BUILD&&sessionStorage.getItem('neul-reloaded')!==String(n)){sessionStorage.setItem('neul-reloaded',String(n));try{const rg=await navigator.serviceWorker.getRegistrations();for(const x of rg)await x.update();}catch(e){}location.reload();}}catch(e){}},5000);
   S.night=lsGet('neul-night')==='1';S.mode=lsGet('neul-mode')==='flip'?'flip':'scroll';
   S.hlStraight=lsGet('neul-hlstraight')!=='0';
   const f=lsGet('neul-finger');if(f!==null){S.finger=f==='1';S.fingerSet=true;}
