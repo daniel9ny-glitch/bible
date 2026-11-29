@@ -1064,7 +1064,10 @@ kbd{display:inline-block;min-width:24px;padding:2px 7px;border-radius:6px;border
 #reader.flip:not(.chrome) .fspage{display:block;left:auto;top:auto;right:10px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;border:0;font-weight:700;font-size:13px;opacity:1}
 #reader.flip.chrome .fspage{display:none}
 /* 쪽을 넘길 때만 또렷하게 보이고 잠시 뒤 20%만 남겨 문서를 가리지 않는다 */
-#reader .fspage.dim,#reader.flip:not(.chrome) .fspage.dim{opacity:.2}@media (prefers-reduced-motion:reduce){.fspage{transition:none}}
+#reader .fspage.dim,#reader.flip:not(.chrome) .fspage.dim{opacity:.2}
+/* 스크롤 보기: 쪽 보기와 같은 오른쪽 아래 쪽 표시 (스크롤할 때 또렷, 멈추면 흐리게) */
+#reader.spg:not(.flip) .fspage{display:block;left:auto;top:auto;right:10px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;border:0;font-weight:700;font-size:13px;opacity:1}
+#reader.spg:not(.flip) .fspage.dim{opacity:.2}@media (prefers-reduced-motion:reduce){.fspage{transition:none}}
 #rMode.on{color:var(--accent);background:var(--accent-soft)}
 
 /* ---- 상단바 도구 / 전체화면 플로팅바 ---- */
@@ -2108,7 +2111,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v268 · 11-29 10:50</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v270 · 11-29 11:35</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -4759,7 +4762,7 @@ function update(){
   for(let i=a;i<=b;i++){const p=P[i];if(!p.rendered&&!p.queued){p.queued=true;queue.push(i);}}
   for(const i of [...RN])if(i<a-3||i>b+3)unrenderPage(P[i]);
   queue.sort((u,v)=>Math.abs(u-cur)-Math.abs(v-cur));
-  if(cur!==S.cur){S.cur=cur;updatePageUI();notePage(cur);}
+  if(cur!==S.cur){S.cur=cur;updatePageUI();notePage(cur);try{vfPgBadge(false);}catch(e){}}
   staleSweep();pump();
 }
 function staleSweep(){if(!STALE.size)return;for(const i of [...STALE]){const p=P[i];if(!p){STALE.delete(i);continue;}if(i<range[0]-1||i>range[1]+1){if(p.stale&&p.stale.parentNode===p.el)p.stale.remove();p.stale=null;STALE.delete(i);}}}
@@ -4994,6 +4997,12 @@ function goTo(i,smooth){
   i=clamp(i,0,P.length-1);if(layoutDirty)recalcTops();
   $('#scroller').scrollTo({top:Math.max(0,P[i].top-10),behavior:smooth===false?'auto':'smooth'});
 }
+function vfPgBadge(force){   /* 음성 따라가기 중 쪽 번호를 오른쪽 아래에 잠깐 보였다가 흐리게 */
+  const rd=$('#reader'),fp=$('#fsPage');if(!fp)return;
+  if(S.mode==='flip'||!P.length||!S.pdf){rd.classList.remove('spg');return;}
+  rd.classList.add('spg');const tx=`${S.cur+1}/${P.length}`;
+  fp.textContent=tx;fp.classList.remove('dim');clearTimeout(fp._dt);fp._dt=setTimeout(()=>fp.classList.add('dim'),1400);
+}
 function updatePageUI(){
   const gl=flipGrp(S.cur),pl=gl.length>1?`${gl[0]+1}-${gl[1]+1}`:`${S.cur+1}`;
   $('#pageIn').value=S.cur+1;{const fp=$('#fsPage'),tx=`${pl}/${P.length}`;if(fp.textContent!==tx||!fp.dataset.t){fp.textContent=tx;fp.dataset.t='1';fp.classList.remove('dim');clearTimeout(fp._dt);fp._dt=setTimeout(()=>fp.classList.add('dim'),1400);}}
@@ -5022,7 +5031,10 @@ function lockCap(){
 function lockApply(){
   const R=S.lockRel;if(!R||!S.pdf||!P.length||!S.hlock)return false;
   const sc=$('#scroller'),flip=S.mode==='flip',L=lockGrp();
+  let an=null;   /* 이어 보기: 화면 맨 위에 걸린 쪽과 그 쪽 안의 위치를 기억해 두었다가, 배율이 바뀐 뒤 같은 자리를 다시 맞춘다 (창 분할·크기 변경 때 세로 위치가 밀리던 문제) */
+  if(!flip){try{const st=sc.getBoundingClientRect().top;for(let i=0;i<P.length;i++){const r=P[i].el.getBoundingClientRect();if(r.bottom>st+1){an={i,f:(st-r.top)/r.height};break;}}}catch(e){}}
   S.fit=false;forceScale(clamp(R.z*lockFit(),flip?.1:.35,6));
+  if(an&&P[an.i]){const r=P[an.i].el.getBoundingClientRect();sc.scrollTop+=r.top+an.f*r.height-sc.getBoundingClientRect().top;}
   const pr=L.p.el.getBoundingClientRect(),sr=sc.getBoundingClientRect();
   sc.scrollLeft+=(pr.left+R.fx*L.w*S.scale)-(sr.left+sc.clientWidth/2);
   if(flip)sc.scrollTop+=R.fy==null?(pr.top-sr.top):(pr.top+R.fy*L.h*S.scale)-(sr.top+sc.clientHeight/2);
@@ -8323,8 +8335,7 @@ function vfStart(){
   if(TT.on)ttsOff();if(DICT.on)dictAbortRec();   /* 받아쓰기가 켜져 있으면 따라가기의 인식기를 함께 쓴다 */
   Object.assign(VF,{on:true,acv:null,glBusy:false,errN:0,pos:null,armed:false,org:null,jump:null,anchor:VF_ANCHOR,dr:[],hlP:null,Tc:null,lastSet:null,userAt:-1e9,ft:0,rate:VF_BASE,adj:0,hold:null,far:null,fwd:null,plT:0,paused:false,man:false,frz:false,offT:null,cand:null,edit:false,lost:false,t0:0,msg:'',lastHeard:vfNow(),lastObs:0,lastScore:0,gotAny:false});
   $('#reader').classList.remove('vffold');vfDropClose();vfUI();setTimeout(()=>{try{fabPlaceAll();}catch(e){}},30);
-  cancelAnimationFrame(VF.raf);VF.raf=requestAnimationFrame(vfFrame);
-  clearTimeout(VF.wd);VF.wd=setTimeout(()=>{if(VF.on&&!VF.gotAny)vfSay('소리가 들어오지 않습니다 · 마이크 확인',8);},8000);
+  cancelAnimationFrame(VF.raf);VF.raf=requestAnimationFrame(vfFrame);clearTimeout(VF.wd);VF.wd=setTimeout(()=>{if(VF.on&&!VF.gotAny)vfSay('소리가 들어오지 않습니다 · 마이크 확인',8);},8000);
   vfInitPos();vfListen();
 }
 function vfStop(){
@@ -9240,7 +9251,8 @@ function bindEvents(){
   addEventListener('resize',()=>{try{measureDet();}catch(e){}});
   $('#pFinger').addEventListener('click',()=>{S.finger=!S.finger;S.fingerSet=true;lsSet('neul-finger',S.finger?'1':'0');updateFingerUI();toast(S.finger?'손가락으로도 필기합니다':'펜(또는 마우스)으로만 필기하고, 손가락은 화면 이동에 씁니다');});
   const sc=$('#scroller');let tick=false;
-  sc.addEventListener('scroll',()=>{lastScrollT=performance.now();lockXKeep();if($('#miniMap').classList.contains('on'))try{miniPing();}catch(e){}if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;update();});},{passive:true});
+  let userT=0;for(const ev of['wheel','touchstart','touchmove','pointerdown','keydown'])sc.addEventListener(ev,()=>{userT=performance.now();},{passive:true,capture:true});
+  sc.addEventListener('scroll',()=>{lastScrollT=performance.now();try{if(S.mode!=='flip'&&(!VF.on||lastScrollT-userT<1500))vfPgBadge(true);}catch(e){}lockXKeep();if($('#miniMap').classList.contains('on'))try{miniPing();}catch(e){}if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;update();});},{passive:true});
   const refit=debounce(()=>{if(!S.pdf||!P.length)return;if(S.hlock&&S.lockRel&&lockApply()){layoutDirty=true;update();return;}if(S.mode==='flip'&&S.hlock&&S.lockView){const v=S.lockView;if(Math.abs(S.scale-v.s)>.002)forceScale(v.s);sc.scrollLeft=v.l;sc.scrollTop=v.t;return;}if(S.mode==='flip'){const ns=flipScale(P[S.cur]);
       if(S.fit){if(Math.abs(ns-S.scale)>.003)setScale(ns,0,0);S.fitRef=ns;}
       else if(S.fitRef>0&&Math.abs(ns-S.fitRef)>.003){const z=S.scale/S.fitRef;S.fitRef=ns;setScale(clamp(z*ns,.1,6),0,0);}   /* 직접 확대했거나 고정을 푼 뒤에도 화면 크기가 바뀌면 보던 배율 비율을 유지한다 (분할 화면에서 쪽이 작게 남던 문제) */
