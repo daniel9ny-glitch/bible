@@ -1846,8 +1846,10 @@ html.kbo #reader{bottom:var(--kb,0px)}
         <div class="msub" data-sub="export" hidden>
           <button data-act="orig"><span data-i="file"></span>원본 내보내기</button>
           <button data-act="export"><span data-i="download"></span>필기 포함 내보내기</button>
+          <button data-act="jpg"><span data-i="photo-out"></span>JPG(사진)로 내보내기</button>
         </div>
         <button data-act="share"><span data-i="upload"></span>공유 (카카오톡 · 이메일)</button>
+        <button data-act="jpgshare"><span data-i="photo-out"></span>JPG(사진)로 공유</button>
         <button data-act="print"><span data-i="printer"></span>인쇄</button>
         <button data-grp="prefs" class="mgrp" aria-expanded="false"><span data-i="sliders"></span>환경설정<span class="mchev" data-i="chev-right"></span></button>
         <div class="msub" data-sub="prefs" hidden>
@@ -2030,7 +2032,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close>닫기</button></div>
 </form></dialog>
 <dialog id="dlgJpg"><form id="fJpg" class="dlg">
-  <h3>JPG로 내보내기</h3>
+  <h3 id="jTt">JPG로 내보내기</h3>
   <div class="field"><span class="lab">범위</span>
     <div class="opts col">
       <label><input type="radio" name="jr" value="cur" checked> 현재 쪽 (<span id="jCur">1</span>쪽)</label>
@@ -2039,11 +2041,12 @@ html.kbo #reader{bottom:var(--kb,0px)}
     </div>
   </div>
   <div class="row2">
-    <div class="field"><label for="jScale">해상도</label><select id="jScale"><option value="1.5">보통 (1.5배)</option><option value="2" selected>높음 (2배)</option><option value="3">아주 높음 (3배)</option></select></div>
-    <div class="field"><span class="lab">필기·사진</span><div class="opts"><label><input type="checkbox" id="jAnn" checked> 포함</label></div></div>
+    <div class="field"><label for="jScale">해상도</label><select id="jScale"><option value="1">작게 (1배 · 화면용)</option><option value="1.5">보통 (1.5배)</option><option value="2" selected>높음 (2배)</option><option value="3">아주 높음 (3배)</option><option value="4">최고 (4배 · 인쇄용)</option></select></div>
+    <div class="field"><label for="jQ">화질</label><select id="jQ"><option value="0.7">낮음 (용량 작음)</option><option value="0.85">보통</option><option value="0.92" selected>높음</option><option value="1">최고 (용량 큼)</option></select></div>
+    </div><div class="row2"><div class="field"><span class="lab">필기·사진</span><div class="opts"><label><input type="checkbox" id="jAnn" checked> 포함</label></div></div>
   </div>
-  <div class="barhelp">한 쪽이면 JPG 파일 하나, 여러 쪽이면 ZIP 파일 하나로 받습니다.</div>
-  <div class="actions"><button type="button" class="btn" data-close>취소</button><button class="btn primary">내보내기</button></div>
+  <div class="barhelp" id="jHelp">한 쪽이면 JPG 파일 하나, 여러 쪽이면 ZIP 파일 하나로 받습니다. 쪽이 아주 크면 배율이 자동으로 낮아집니다.</div>
+  <div class="actions"><button type="button" class="btn" data-close>취소</button><button class="btn primary" id="jGo">내보내기</button></div>
 </form></dialog>
 <dialog id="dlgPrint" class="pdlg"><form id="fPrint" class="dlg" autocomplete="off">
   <div class="pd-top"><h3>인쇄</h3><button type="button" class="icon-btn" data-close aria-label="닫기">✕</button></div>
@@ -2111,7 +2114,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v270 · 11-29 11:35</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v272 · 12-04 15:25</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -2457,8 +2460,8 @@ const SYS=[{id:'recent',name:'최근 읽은 문서',icon:'clock',desc:'최근에
   {id:'all',name:'모든 문서',icon:'book',desc:'서재에 있는 모든 PDF와 노트'},
   {id:'unsorted',name:'미분류',icon:'inbox',desc:'서재에 추가했지만 카테고리를 정하지 않은 문서'},
   {id:'fav',name:'즐겨찾기',icon:'star',desc:'별표를 단 문서'},
-  {id:'temp',name:'임시저장',icon:'clock',desc:'다른 앱·카톡 공유로 열린 문서 · 7일 안에 카테고리를 정하지 않으면 휴지통으로 갑니다'}];
-const TRASH={id:'trash',name:'휴지통',icon:'trash',desc:'삭제한 문서 · 30일 뒤 완전히 지워집니다. 문서를 눌러 복원할 수 있습니다'};
+  {id:'temp',name:'임시저장',icon:'clock',desc:'다른 앱·카톡 공유로 열린 문서 · 하루 안에 카테고리를 정하지 않으면 휴지통으로 갑니다 (거기서 7일 보관)'}];
+const TRASH={id:'trash',name:'휴지통',icon:'trash',desc:'삭제한 문서 · 7일 뒤 완전히 지워집니다. 문서를 눌러 복원할 수 있습니다'};
 const isSys=c=>SYS.includes(c)||c===TRASH;
 const inLib=d=>!d.tmp&&!d.trash;
 const TEXT_COLORS=['#111827','#2563eb','#dc2626','#15803d','#ea580c'];
@@ -3297,7 +3300,7 @@ $('#btnEmptyTrash').addEventListener('click',async()=>{
   await Promise.all([...ids].flatMap(id=>[DB.del('docs',id),DB.del('blobs',id),DB.del('ann',id)])).catch(()=>{});
   S.catId='unsorted';S.subId='';renderCats();renderGrid();toast(`휴지통을 비웠습니다 (${ids.size}개 삭제)`);dupRefresh();
 });
-$('#sugTrash').addEventListener('click',async()=>{if(S.catId!=='temp')return;const L=docsOf(S.catId).filter(d=>!d.seed);if(!L.length)return;if(confirm(`임시저장 ${L.length}개를 모두 휴지통으로 옮길까요?\n(휴지통에서 30일 안에는 되돌릴 수 있습니다)`))await trashDocs(L);});
+$('#sugTrash').addEventListener('click',async()=>{if(S.catId!=='temp')return;const L=docsOf(S.catId).filter(d=>!d.seed);if(!L.length)return;if(confirm(`임시저장 ${L.length}개를 모두 휴지통으로 옮길까요?\n(휴지통에서 7일 안에는 되돌릴 수 있습니다)`))await trashDocs(L);});
 $('#sugAll').addEventListener('click',()=>{const L=docsOf(S.catId).filter(d=>d.sug);if(!L.length)return;const by={};for(const d of L)by[d.sug.l]=(by[d.sug.l]||0)+1;if(confirm('추천대로 정리할까요?\n\n'+Object.entries(by).map(([k,v])=>k+': '+v+'권').join('\n')+'\n\n(해당 이름의 카테고리가 없으면 새로 만듭니다)'))applySug(L);});
 $('#dupGo').addEventListener('click',()=>openStoreDlg('dup'));
 $('#storageBox').addEventListener('click',()=>openStoreDlg());
@@ -3316,11 +3319,11 @@ $('#dKeep').addEventListener('click',async()=>{
   if(d.trash){delete d.trash;delete d.trashAt;}delete d.tmp;
   await saveMeta(d);$('#dlgDoc').close();if(was&&!countFor('trash'))S.catId='unsorted';renderCats();renderGrid();toast(was?'휴지통에서 복원했습니다':'서재에 보관했습니다');dupSoon();
 });
-/* 휴지통: 복원할 수 있게 표시만 해 두고, 30일 뒤에 실제로 지운다 */
+/* 휴지통: 복원할 수 있게 표시만 해 두고, 7일 뒤에 실제로 지운다 */
 async function trashDocs(list){
   const t=Date.now();
   for(const d of list){d.trash=true;d.trashAt=t;if(d.id===(S.doc&&S.doc.id))continue;await saveMeta(d);}
-  selExit();renderCats();renderGrid();toast(`${list.length}개 문서를 휴지통으로 옮겼습니다 (30일 뒤 삭제)`);dupRefresh();
+  selExit();renderCats();renderGrid();toast(`${list.length}개 문서를 휴지통으로 옮겼습니다 (7일 뒤 삭제)`);dupRefresh();
 }
 /* ===== 자동 정리 · 휴지통 비우기 · 용량 관리 ===== */
 const cleanDays=()=>{const v=lsGet('neul-clean');return v===null?30:(+v||0);};
@@ -3336,7 +3339,7 @@ async function purgeDocs(list){
 async function autoClean(){
   if(S.doc)return;
   const now=Date.now();let moved=0,gone=0;
-  const old=S.docs.filter(d=>d.trash&&now-(d.trashAt||0)>30*DAY);
+  const old=S.docs.filter(d=>d.trash&&now-(d.trashAt||0)>7*DAY);   /* 휴지통 보관 7일 */
   if(old.length){await purgeDocs(old);gone=old.length;}
   const n=cleanDays();
   const cand=S.docs.filter(d=>!d.trash&&!d.seed&&(d.tmp?now-(d.created||0)>TMP_MS:(n&&!d.catId&&now-Math.max(d.opened||0,d.modified||0,d.created||0)>n*DAY)));
@@ -3614,7 +3617,7 @@ async function openStoreDlg(startTab){
     loading(true);let g;try{await dupAuto(true);g=await dupCandidates();}catch(e){console.error(e);}finally{loading(false);}
     const rows=[];for(const grp of g||[])for(const r of grp)if(!r.keep&&!r.work)rows.push({d:r.d,keep:grp[0].d});
     if(!rows.length){toast('검사 완료: 정리할 중복 문서가 없습니다');S.dupN=(g||[]).length;dupBarUpd();pick.clear();$('#stTab button[data-k=dup]').click();return;}
-    if(!confirm(`중복으로 보이는 문서 ${rows.length}권을 휴지통으로 옮길까요?\n(필기·북마크가 있는 문서는 제외, 30일 안에 복원 가능)\n\n아래 목록에서 하나씩 확인하고 싶으면 [취소]를 누르세요.`)){pick.clear();for(const r of rows)pick.add(r.d.id);$('#stTab button[data-k=dup]').click();return;}
+    if(!confirm(`중복으로 보이는 문서 ${rows.length}권을 휴지통으로 옮길까요?\n(필기·북마크가 있는 문서는 제외, 7일 안에 복원 가능)\n\n아래 목록에서 하나씩 확인하고 싶으면 [취소]를 누르세요.`)){pick.clear();for(const r of rows)pick.add(r.d.id);$('#stTab button[data-k=dup]').click();return;}
     await dupTrashRows(rows);toast(`${rows.length}권을 휴지통으로 옮겼습니다`);pick.clear();dupRefresh();$('#stTab button[data-k=dup]').click();};
   $('#stOpts').onchange=e=>{const c=e.target.closest('input[data-o]');if(!c)return;lsSet('neul-dupo-'+c.dataset.o,c.checked?'1':'0');
     if(['auto','run','loose','notify'].includes(c.dataset.o)){dupBarUpd();return;}pick.clear();$('#stTab button[data-k=dup]').click();dupSoon();};
@@ -3674,7 +3677,7 @@ async function fpBuf(buf){
 }
 async function findDup(h,size,isImg){
   for(const x of S.docs){
-    if(x.type!=='pdf')continue;
+    if(x.type!=='pdf'||x.trash)continue;   /* 휴지통에 있는 문서는 중복 비교에서 뺀다 */
     if(x.hash){if(x.hash===h)return x;continue;}
     if(isImg||x.size!==size)continue;                    /* 지문이 아직 없는 옛 책은 크기가 같을 때만 열어서 계산한다 */
     const b=await DB.get('blobs',x.id).catch(()=>null);
@@ -3751,7 +3754,7 @@ async function importFiles(files,opts){
       if(opts.tab&&got.length){let room=MAXT-tabsValid().length;const list=[];for(const g of got){if(list.includes(g))continue;if(TABS.includes(g.id)){list.push(g);}else if(room>0){list.push(g);room--;}}
         if(!list.length)toast(FULLMSG,'err');else{if(list.length<got.length)toast(`탭은 최대 ${MAXT}개라 ${list.length}개만 열었습니다`);for(const g of list.slice(0,-1))tabsAdd(g.id);const last=list[list.length-1];if(S.doc)await switchTab(last.id);else await openDoc(last.id);}}
       else if(jobs.length===1&&lastDoc&&!S.doc){setTimeout(()=>openDoc(lastDoc.id),60);}
-      else if(ok)toast(`${ok}권을 임시저장에 넣었습니다 (7일 뒤 휴지통으로)`);
+      else if(ok)toast(`${ok}권을 임시저장에 넣었습니다 (하루 뒤 휴지통으로)`);
     }else if(skipped.length){
       const names=skipped.slice(0,3).map(x=>"'"+x.name+"'").join(', ')+(skipped.length>3?' 외 '+(skipped.length-3)+'권':'');
       if(jobs.length>1)toast((ok?`${ok}권을 추가했습니다. `:'')+`이미 있는 ${skipped.length}권은 건너뛰었습니다: ${names}`);
@@ -3760,7 +3763,7 @@ async function importFiles(files,opts){
   }finally{loading(false);}
   renderCats();renderGrid();dupAuto().catch(()=>{}).then(()=>dupSoon());
 }
-const TMP_MS=7*24*36e5;
+const TMP_MS=24*36e5;   /* 임시저장은 하루 */
 function openNoteDlg(){
   $('#nTitle').value='새 노트';$('#nPages').value='10';
   const sel=$('#nCat');sel.replaceChildren(new Option('분류 없음',''));for(const c of S.cats)sel.add(new Option(c.name,c.id));
@@ -8613,11 +8616,12 @@ function bindTts(){
 const MORE_KEY='neul-more-v2';
 const PREF_DEF=[['q_theme','화면 테마','moon'],['q_pal','테마 색','highlighter'],['q_awake','화면 꺼짐 방지','sun'],['q_night','야간 보기','moon'],['q_qr','QR 코드 눌러서 열기','link'],['q_mini','확대 위치 미니맵','fit'],['q_finger','손가락으로도 필기','hand'],['q_paledit','도구툴 편집','sliders'],['q_baredit','상단바 편집','sliders']];   /* 환경설정 안에 있다가, 메뉴 편집에서 밖으로 꺼낼 수 있는 항목 (메뉴 편집은 길을 잃지 않게 늘 안에 둔다) */
 const PREF_KEYS=new Set(PREF_DEF.map(x=>x[0]));
-const MORE_DEF=[['cover','2장 보기: 표지 따로 보기','book'],['export','내보내기 (원본 · 필기 포함)','download'],['share','공유 (카카오톡 · 이메일)','upload'],['print','인쇄','printer'],['prefs','환경설정 (도구툴·상단바·메뉴 편집)','sliders'],...PREF_DEF];
+const MORE_DEF=[['cover','2장 보기: 표지 따로 보기','book'],['export','내보내기 (원본 · 필기 포함)','download'],['share','공유 (카카오톡 · 이메일)','upload'],['jpgshare','JPG(사진)로 공유','photo-out'],['print','인쇄','printer'],['prefs','환경설정 (도구툴·상단바·메뉴 편집)','sliders'],...PREF_DEF];
 let MORE=null;
-function moreDefault(){return{order:['cover','hr','export','share','print','hr','prefs'],hidden:[]};}
+function moreDefault(){return{order:['cover','hr','export','share','jpgshare','print','hr','prefs'],hidden:[]};}
 function moreLoad(){const keys=MORE_DEF.map(x=>x[0]);
   try{const j=JSON.parse(lsGet(MORE_KEY)||'null');if(j&&Array.isArray(j.order)){const order=j.order.filter(k=>k==='hr'||keys.includes(k));if(!order.includes('prefs'))order.push('hr','prefs');if(!order.includes('share')){const at=order.indexOf('export');if(at>=0)order.splice(at+1,0,'share');}
+      if(!order.includes('jpgshare')){const at=order.indexOf('share');if(at>=0)order.splice(at+1,0,'jpgshare');}
       for(const k of keys)if(!order.includes(k)&&!PREF_KEYS.has(k))order.push(k);
       for(let i=order.length-1;i>=0;i--){if(order[i]==='hr'&&(i===0||order[i-1]==='hr'||i===order.length-1))order.splice(i,1);}   /* 예전 설정에서 빠진 항목 때문에 생긴 맨 앞·맨 뒤·연속 구분선 정리 */
     MORE={order,hidden:(j.hidden||[]).filter(k=>keys.includes(k)&&k!=='prefs')};return;}}catch(e){}
@@ -8814,16 +8818,23 @@ function parseRange(str,n){
     for(let i=Math.max(1,a);i<=Math.min(n,b);i++)set.add(i-1);}
   return[...set].sort((x,y)=>x-y);
 }
-function openJpgDlg(){
-  if(!S.doc||!S.pdf)return;$('#jCur').textContent=S.cur+1;$('#jAll').textContent=S.pdf.numPages;$('#dlgJpg').showModal();
+let jpgShare=false;
+function openJpgDlg(share){
+  if(!S.doc||!S.pdf)return;jpgShare=share===true;$('#moreMenu').hidden=true;$('#jTt').textContent=jpgShare?'JPG(사진)로 공유':'JPG로 내보내기';$('#jGo').textContent=jpgShare?'사진 만들기':'내보내기';
+  try{const q=lsGet('neul-jq'),sc=lsGet('neul-jscale');if(q&&[...$('#jQ').options].some(o=>o.value===q))$('#jQ').value=q;if(sc&&[...$('#jScale').options].some(o=>o.value===sc))$('#jScale').value=sc;}catch(e){}
+  $('#jCur').textContent=S.cur+1;$('#jAll').textContent=S.pdf.numPages;$('#dlgJpg').showModal();
 }
 async function exportJpg(){
   const d=S.doc;if(!d||!S.pdf)return;const n=S.pdf.numPages;
   const mode=$('input[name="jr"]:checked').value;let idx;
   if(mode==='cur')idx=[S.cur];else if(mode==='all')idx=[...Array(n).keys()];
   else{idx=parseRange($('#jRng').value,n);if(!idx||!idx.length){toast('범위를 확인해 주세요 (예: 1-5, 8)','err');return;}}
-  const k0=parseFloat($('#jScale').value)||2,withAnn=$('#jAnn').checked;
+  const k0=parseFloat($('#jScale').value)||2,withAnn=$('#jAnn').checked,qual=parseFloat($('#jQ').value)||.92;
+  lsSet('neul-jq',$('#jQ').value);lsSet('neul-jscale',$('#jScale').value);
   $('#dlgJpg').close();loading(true);
+  if(jpgShare){shFiles=null;try{await flushSave();shFiles=await makeJpgFiles(idx,k0,withAnn,qual);}catch(e){console.error(e);toast('사진을 만들지 못했습니다: '+(e&&e.message||e),'err');shFiles=null;}finally{loading(false);}
+    if(!shFiles)return;$('#shTt').textContent='JPG(사진) 공유';$('#shInfo').textContent=`${d.title} · 사진 ${shFiles.length}장 준비됨 (${fmtBytes(shFiles.reduce((a,f)=>a+f.size,0))})`;
+    $('#shDoc').hidden=true;$('#shStep1').hidden=true;$('#shStep2').hidden=false;$('#dlgShare').showModal();return;}
   try{
     await flushSave();const files=[],pad=String(n).length,base=safeName(d.title);
     for(let t=0;t<idx.length;t++){
@@ -8834,7 +8845,7 @@ async function exportJpg(){
       ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
       await page.render({canvasContext:ctx,viewport:vp,background:'#ffffff'}).promise;
       if(withAnn){const a=S.ann.pages[i];if(a){try{await document.fonts.load('15px "Noto Sans KR"');}catch(e){}await prepAnn(a);paintAnnotations(ctx,a,k);}}
-      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));if(!blob)throw new Error('JPG 변환 실패');
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',qual));if(!blob)throw new Error('JPG 변환 실패');
       files.push({name:`${base}_${String(i+1).padStart(pad,'0')}.jpg`,blob});
       cv.width=cv.height=1;await sleep(0);
     }
@@ -9112,7 +9123,7 @@ function bindEvents(){
   $('#btnImportFolder').addEventListener('click',pickF);$('#emptyFolder').addEventListener('click',pickF);
   $('#folderInput').addEventListener('change',e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value='';});
   $('#pAdd').addEventListener('click',openAddPage);$('#palMoreBtn').addEventListener('click',e=>{e.stopPropagation();openPalPop();});document.addEventListener('click',e=>{if(!$('#palPop').hidden&&!e.target.closest('#palPop'))closePalPop();});
-  $('#pJpg').addEventListener('click',openJpgDlg);
+  $('#pJpg').addEventListener('click',()=>openJpgDlg(false));
   const pickP=()=>{if(S.doc)$('#photoInput').click();};
   $('#pPhoto').addEventListener('click',pickP);
   $('#pCamera').addEventListener('click',()=>openCamera());
@@ -9227,7 +9238,7 @@ function bindEvents(){
     else if(a==='finger'){S.finger=!S.finger;S.fingerSet=true;lsSet('neul-finger',S.finger?'1':'0');updateFingerUI();updatePrefUI();}
     else if(a==='minimap'){const on=lsGet('neul-minimap')==='0';lsSet('neul-minimap',on?'1':'0');if(!on){const mm=$('#miniMap');if(mm)mm.classList.remove('on');}updateMiniUI();updatePrefUI();toast(on?'확대할 때 위치 미니맵을 보여 줍니다':'위치 미니맵을 끕니다');}
     else if(a==='zin')zoomBy(1.2);else if(a==='zout')zoomBy(1/1.2);else if(a==='fit')fitNow();
-    else if(a==='cover')setCover(!S.cover);else if(a==='print')openPrintDlg();else if(a==='share')docShareOpen();else if(a==='mode')cycleMode();else if(a==='mark')toggleMark();else if(a==='barfold')setBarFold(!$('#reader').classList.contains('barfold'));else if(a==='paledit')openBarEdit('pal');else if(a==='baredit')openBarEdit('top');else if(a==='moreedit')openBarEdit('more');else if(a==='textfit')fitTextWidth();else if(a==='awake'){if(!navigator.wakeLock){toast('이 브라우저는 화면 꺼짐 방지를 지원하지 않습니다');}else{AWAKE.on=!AWAKE.on;lsSet('neul-awake',AWAKE.on?'1':'0');if(AWAKE.on)wlAcquire();else wlRelease();toast(AWAKE.on?'문서를 보는 동안 화면이 꺼지지 않습니다':'화면 꺼짐 방지를 껐습니다');}updateAwakeUI();}else if(a==='export')exportPdf();else if(a==='orig')downloadOriginal(S.doc);else if(a==='addpage')openAddPage();else if(a==='photo'){if(S.doc)$('#photoInput').click();}else if(a==='jpg')openJpgDlg();else if(a==='theme')toggleTheme();
+    else if(a==='cover')setCover(!S.cover);else if(a==='print')openPrintDlg();else if(a==='share')docShareOpen();else if(a==='jpg')openJpgDlg(false);else if(a==='jpgshare')openJpgDlg(true);else if(a==='mode')cycleMode();else if(a==='mark')toggleMark();else if(a==='barfold')setBarFold(!$('#reader').classList.contains('barfold'));else if(a==='paledit')openBarEdit('pal');else if(a==='baredit')openBarEdit('top');else if(a==='moreedit')openBarEdit('more');else if(a==='textfit')fitTextWidth();else if(a==='awake'){if(!navigator.wakeLock){toast('이 브라우저는 화면 꺼짐 방지를 지원하지 않습니다');}else{AWAKE.on=!AWAKE.on;lsSet('neul-awake',AWAKE.on?'1':'0');if(AWAKE.on)wlAcquire();else wlRelease();toast(AWAKE.on?'문서를 보는 동안 화면이 꺼지지 않습니다':'화면 꺼짐 방지를 껐습니다');}updateAwakeUI();}else if(a==='export')exportPdf();else if(a==='orig')downloadOriginal(S.doc);else if(a==='addpage')openAddPage();else if(a==='photo'){if(S.doc)$('#photoInput').click();}else if(a==='jpg')openJpgDlg();else if(a==='theme')toggleTheme();
   };
   $('#moreMenu').addEventListener('click',e=>{
     const g=e.target.closest('button[data-grp]');
@@ -9808,7 +9819,7 @@ async function gMakeThumb(d,buf){
     if(t){d.thumb=t;await DB.putRaw('docs',d.id,d);return true;}}catch(e){}
   return false;
 }
-/* 예전 버전이 만든 '(충돌 사본)' 문서는 휴지통으로 보낸다 (필기를 더한 것은 남긴다. 30일 안에는 휴지통에서 되살릴 수 있다) */
+/* 예전 버전이 만든 '(충돌 사본)' 문서는 휴지통으로 보낸다 (필기를 더한 것은 남긴다. 7일 안에는 휴지통에서 되살릴 수 있다) */
 async function gDropConflictCopies(){
   let n=0;
   for(const d of S.docs){
@@ -10459,7 +10470,7 @@ function bindThumbPanel(){
   pn.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setCols(thCols+(e.deltaY>0?1:-1));},{passive:false});
 }
 /* ----- 쪽 공유(카카오톡 등) ----- */
-async function makeJpgFiles(idx,k0,withAnn){
+async function makeJpgFiles(idx,k0,withAnn,qual){
   const d=S.doc,n=S.pdf.numPages,pad=String(n).length,base=safeName(d.title),files=[];
   if(withAnn){try{await document.fonts.load('15px "Noto Sans KR"');}catch(e){}}
   for(let t=0;t<idx.length;t++){
@@ -10470,7 +10481,7 @@ async function makeJpgFiles(idx,k0,withAnn){
     ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
     await page.render({canvasContext:ctx,viewport:vp,background:'#ffffff'}).promise;
     if(withAnn){const a=S.ann.pages[i];if(a){await prepAnn(a);paintAnnotations(ctx,a,k);}}
-    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!blob)throw new Error('JPG 변환 실패');
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',qual||.9));if(!blob)throw new Error('JPG 변환 실패');
     files.push(new File([blob],`${base}_${String(i+1).padStart(pad,'0')}.jpg`,{type:'image/jpeg'}));
     cv.width=cv.height=1;await sleep(0);
   }
