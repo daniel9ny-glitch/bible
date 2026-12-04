@@ -167,6 +167,8 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .sugbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);font-size:13.5px}
 .sugbar[hidden]{display:none}
 .sugbar .btn{height:34px;flex:none}
+.catlbl{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);font-size:11px;font-weight:700;background:var(--accent);color:var(--accent-fg);padding:2px 9px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.catlbl.colored{background:var(--fc);color:#fff}
 .sugchip{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);font-size:11.5px;font-weight:700;background:var(--accent);color:var(--accent-fg);padding:3px 9px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{position:absolute;left:14px;top:8px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#fff;background:rgba(0,0,0,.5);padding:1px 7px;border-radius:99px}
 .fav{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:99px;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.42)}
@@ -200,7 +202,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .grid.list .card.dropt,.grid.list .fold.dropt{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-2px}
 .grid.list .card.dropt .cover::before{display:none}
 .row .cover{flex:none;width:24px;aspect-ratio:3/4;border-radius:2px;box-shadow:0 0 0 1px var(--line);transform:none!important}
-.row .cover::after,.row .cover .badge,.row .cover .prog,.row .cover .sugchip,.row .nb-title{display:none}
+.row .cover::after,.row .cover .badge,.row .cover .prog,.row .cover .sugchip,.row .cover .catlbl,.row .nb-title{display:none}
 .row .cover.nb{padding:0}
 .row .selck{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:18px;height:18px;font-size:11px}
 .row .rname{flex:1 1 0;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2118,7 +2120,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v275 · 12-04 16:20</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v278 · 12-04 17:20</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -3051,6 +3053,9 @@ function buildCard(d,lbl){
   cover.appendChild(el('span','selck',{text:'✓'}));c.dataset.id=d.id;if(S.sel.has(d.id))c.classList.add('sel');
   const fav=el('button','fav'+(d.fav?' on':''),{type:'button'});fav.innerHTML=ico('star');fav.setAttribute('aria-label','즐겨찾기');fav.setAttribute('aria-pressed',String(!!d.fav));
   const isList=SV.mode==='list';if(!isList)cover.appendChild(fav);
+  if(!isList&&!d.trash&&d.catId&&(!S.cats.some(x=>x.id===S.catId)||S.q)){   /* 최근·전체·즐겨찾기·검색처럼 여러 카테고리가 섞이는 화면: 분류된 문서는 표지 위에 카테고리(와 폴더)를 라벨로 */
+    const cn=(catById(d.catId)||{}).name,sid=subOf(d),sn=sid?subName(d.catId,sid):'';
+    if(cn){const cl=el('span','catlbl',{text:sn?cn+' › '+sn:cn});cl.title=cl.textContent;const fc=sid?subColor(d.catId,sid):'';if(fc){cl.classList.add('colored');cl.style.setProperty('--fc',fc);}cover.appendChild(cl);}}
   const pct=progPct(d);if(d.pages>1&&pct>0){const pr=el('div','prog');pr.innerHTML=`<i style="width:${pct}%"></i>`;cover.appendChild(pr);}
   const menu=el('button','icon-btn',{type:'button'});menu.innerHTML=ico('more');menu.setAttribute('aria-label','문서 관리');
   if(isList){   /* 파일명 목록: 한 줄에 이름과 폴더만. 즐겨찾기는 작은 표지 모서리의 별로 */
@@ -9860,10 +9865,15 @@ async function gSyncRun(token,mode,opt){
   if(opt.defer&&!only){let pend=0;for(const id of all){const R=rids.get(id);if(!R||!R.b)continue;const e=SYNC.docs[id]||{},has=localBlobs.has(id),d0=S.docs.find(x=>x.id===id);
       if(!(R.b.ts>(e.b||0)||!has)||(R.t&&R.t.ts>=R.m?.ts))continue;if(maxB&&d0&&d0.type==='pdf'&&!d0.hwp&&R.b.size>maxB&&!has)continue;pend++;}
     defer=pend>=3;}
-  let n=0;
+  let n=0;const liveSet=new Set(S.docs.map(x=>x.id));let liveTot=0;for(const id of all){const R0=rids.get(id);if(liveSet.has(id)||(R0&&R0.m&&!(R0.t&&R0.t.ts>=R0.m.ts)))liveTot++;}   /* 진행 표시는 실제 문서 수 기준 (지운 문서의 기록은 세지 않는다) */
   for(const id of all){
-    n++;try{const R=rids.get(id)||{};let d=S.docs.find(x=>x.id===id);const e=SYNC.docs[id]||(SYNC.docs[id]={});
+    try{const R=rids.get(id)||{};let d=S.docs.find(x=>x.id===id);const e=SYNC.docs[id]||(SYNC.docs[id]={});
     const nm='nv_m_'+id+'.json',na='nv_a_'+id+'.json',nb='nv_b_'+id+'.bin',nt='nv_t_'+id+'.json';
+    if(!d&&!only&&mode!=='pull'){   /* 지운 지 60일이 넘은 문서의 기록은 드라이브·이 기기에서 함께 정리한다 (그 사이 다른 기기에서 고쳐졌으면 살린다) */
+      const tt=Math.max(e.t||0,R.t?R.t.ts:0);
+      if(tt&&Date.now()-tt>60*DAY&&!(R.m&&R.m.ts>tt)){for(const k of['m','a','b','c','t'])if(R[k])await gDel(token,R[k].id);delete SYNC.docs[id];changed=true;continue;}
+      if(!e.t&&!rids.has(id)){delete SYNC.docs[id];continue;}   /* 어디에도 없는 빈 기록 */
+    }
     if(!d){
       if(e.t){
         const rm=R.m?R.m.ts:0;
@@ -9879,7 +9889,7 @@ async function gSyncRun(token,mode,opt){
       }
       await gDel(token,R.t.id);R.t=null;
     }
-    gStatus('동기화 중… '+n+'/'+all.size);
+    n++;gStatus('동기화 중… '+Math.min(n,liveTot)+'/'+liveTot);
     /* 정보(제목·분류·즐겨찾기·마지막 위치 등) — 마지막으로 맞춘 시점(mb) 이후 양쪽이 모두 바뀌었으면 북마크는 합치고 나머지는 최근 쪽을 따른다 */
     {const rm=R.m?R.m.ts:0,lm=e.m||0;let act=null;
       if(e.mb==null){if(rm&&rm===lm)e.mb=lm;else act=rm>lm?'pull':(lm>rm&&d)?'push':null;}
