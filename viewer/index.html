@@ -1550,16 +1550,54 @@ dialog.biov.s1{opacity:.2}dialog.biov.s2{opacity:1;transition:opacity 3s ease}
 .dpane.aim .dcbox,.dpane.aim .dctools,.dpane.aim .mfbar,.dpane.aim .mfpop,.dpane.aim .dcauds,.dpane.aim .dslist,.dpane.aim #dcList,.dpane.aim #dcCopy,.dpane.aim #dcClr,.dpane.aim #dcTxt,.dpane.aim #dcSet,.dpane.aim #dcFoldDot{display:none!important}
 .dpane:not(.aim) #aiClr,.dpane:not(.aim) #aiSet{display:none}
 #reader #dictPane.dfold .aibox{display:none}
-.ailog{flex:1;min-height:0;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
-.ailog .aiu{align-self:flex-end;max-width:90%;background:color-mix(in srgb,var(--accent) 16%,transparent);padding:8px 13px;border-radius:16px 16px 4px 16px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
-.ailog .aia{align-self:stretch;font-size:14.5px;line-height:1.7;word-break:break-word;user-select:text;-webkit-user-select:text}
-.ailog .aia p{margin:0 0 .45em}.ailog .aia ul{margin:.2em 0 .55em;padding-left:1.25em}.ailog .aia li{margin:.15em 0}.ailog .aisp{height:.35em}
-.ailog .aia.err{color:var(--fg2)}
-.ailog .aimeta{display:flex;gap:10px;align-items:center;margin-top:4px;font-size:12px;color:var(--fg2)}
-.ailog .aimeta button{border:0;background:none;color:var(--accent);font-size:12px;font-weight:600;padding:2px 0}
-.ailog .aiw{align-self:flex-start;color:var(--fg2);font-size:13.5px}
+.ailog{flex:1;min-height:0;overflow:auto;padding:12px 12px 14px;display:flex;flex-direction:column;gap:3px;background:var(--bg);-webkit-overflow-scrolling:touch}
+.ailog .aid{align-self:center;margin:12px 0 6px;padding:3px 12px;border-radius:12px;background:var(--surface2);color:var(--fg2);font-size:11.5px;font-weight:500}
+.ailog .ains{align-self:center;max-width:92%;margin:8px 0;padding:6px 14px;border-radius:12px;background:var(--surface2);color:var(--fg2);font-size:12px;line-height:1.5;text-align:center;word-break:break-word}
+.ailog .aiR{display:flex;align-items:flex-end;gap:5px;margin-top:6px}.ailog .aiR.cont{margin-top:0}
+.ailog .aiR.u{justify-content:flex-end}
+.ailog .aiR .tm{flex:none;font-size:10.5px;color:var(--fg2);opacity:.75;white-space:nowrap;padding-bottom:1px}
+.ailog .aiAv{flex:none;align-self:flex-start;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:-.02em}
+.ailog .aiAvs{flex:none;width:32px}
+.ailog .aiCol{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:calc(100% - 40px)}
+.ailog .aiNm{font-size:11.5px;font-weight:600;color:var(--fg2);margin:0 0 1px 2px}
+.ailog .aiBr{display:flex;align-items:flex-end;gap:5px;min-width:0}
+.ailog .aib{position:relative;min-width:0;max-width:100%;padding:8px 12px;font-size:14.5px;line-height:1.55;word-break:break-word;-webkit-tap-highlight-color:transparent}
+.ailog .aiu{max-width:84%;background:var(--accent-soft);color:var(--fg);border-radius:16px 16px 5px 16px;white-space:pre-wrap}
+.ailog .aia{background:var(--surface2);color:var(--fg);border-radius:16px 16px 16px 5px;user-select:text;-webkit-user-select:text}
+.ailog .aia p{margin:0 0 .45em}.ailog .aia p:last-child{margin-bottom:0}.ailog .aia ul{margin:.2em 0 .5em;padding-left:1.2em}.ailog .aia li{margin:.15em 0}.ailog .aisp{height:.35em}
+.ailog .aia.err{background:color-mix(in srgb,var(--danger) 12%,var(--surface2));color:var(--fg)}
+.ailog .aimeta{margin:1px 0 0 2px;font-size:11px;color:var(--fg2);line-height:1.4;opacity:.85}
+.ailog .aimore{flex:none;display:none;border:0;background:var(--surface2);color:var(--fg2);width:22px;height:22px;border-radius:11px;font-size:13px;line-height:1;padding:0;cursor:pointer;align-self:center}
+@media (hover:hover){.ailog .aiBr:hover .aimore,.ailog .aiR.u:hover .aimore{display:block}}
+@media (pointer:coarse){.ailog .aib{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+.ailog .aib.lp{filter:brightness(.94)}
+.ailog .aiw{padding:11px 14px;color:var(--fg2);font-size:13px}
 .ailog .aiw::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:aidots 1.2s steps(4,end) infinite}
 @keyframes aidots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.ailog .aiat{display:flex;flex-direction:column;gap:5px;margin:0 0 6px}
+.ailog .aiat:last-child{margin-bottom:0}
+.ailog .aiat img{display:block;max-width:100%;max-height:150px;border-radius:9px;object-fit:cover}
+.ailog .aiat .fc{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:var(--surface);color:var(--fg);font-size:12.5px;min-width:0}
+.ailog .aiat .fc b{flex:none;font-size:10px;font-weight:800;letter-spacing:.02em;padding:3px 5px;border-radius:5px;background:var(--accent-soft);color:var(--accent)}
+.ailog .aiat .fc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aitray{display:flex;flex-direction:column;gap:6px;margin:0 0 7px}
+.aitray .tl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.aitray .tl::-webkit-scrollbar{display:none}
+.aitray .ti{position:relative;flex:none;display:flex;align-items:center;gap:7px;max-width:190px;height:46px;padding:0 26px 0 6px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:12.5px;color:var(--fg)}
+.aitray .ti img{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:none}
+.aitray .ti b{flex:none;width:34px;height:34px;border-radius:7px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:10.5px;font-weight:800}
+.aitray .ti span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aitray .ti button{position:absolute;right:3px;top:3px;width:20px;height:20px;border:0;border-radius:10px;background:var(--surface2);color:var(--fg2);font-size:11px;line-height:1;padding:0}
+.aitray .tq{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.aitray .tq::-webkit-scrollbar{display:none}
+.aitray .tq button{flex:none;height:30px;padding:0 12px;border:1.5px solid var(--accent);border-radius:15px;background:none;color:var(--accent);font-size:12.5px;font-weight:600;white-space:nowrap}
+.aiq button.aiplus{background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg2)}
+.aiq button.aiplus svg{stroke-width:2}
+.aibox.dragov .ailog{outline:3px dashed var(--accent);outline-offset:-6px}
+#dlgAiMsg{border:0;padding:0;border-radius:16px;background:var(--surface);color:var(--fg);width:min(300px,86vw);box-shadow:var(--shadow)}
+#dlgAiMsg::backdrop{background:rgba(0,0,0,.45)}
+#dlgAiMsg .pv{padding:16px 18px 12px;font-size:13px;line-height:1.5;color:var(--fg2);border-bottom:1px solid var(--line);max-height:96px;overflow:hidden;word-break:break-word}
+#dlgAiMsg button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fg);font:inherit;font-size:15px;padding:14px 18px;cursor:pointer}
+#dlgAiMsg button:hover,#dlgAiMsg button:active{background:var(--surface2)}
+#dlgAiMsg button.dng{color:var(--danger)}
 .aipg{display:inline;border:0;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font:inherit;font-size:.88em;font-weight:700;padding:0 7px;margin:0 1px;cursor:pointer}
 .aibar{flex:none;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface)}
 html.kbo .aibar{padding-bottom:8px}
@@ -1881,7 +1919,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
         <div class="dslist" id="dsList" hidden></div>
         <div class="dcauds" id="dcAuds" hidden></div>
         <div class="aibox" id="aiBox"><div class="ainote" id="aiNote"></div><div class="ailog" id="aiLog" aria-live="polite"></div>
-          <div class="aibar">            <div class="aiq"><textarea id="aiIn" rows="1" placeholder="무엇이든 물어보세요" aria-label="질문"></textarea><button type="button" id="aiSend" aria-label="보내기" title="보내기"></button></div></div></div>
+          <div class="aibar"><div class="aitray" id="aiTray" hidden></div>            <div class="aiq"><button type="button" class="aiplus" id="aiPlus" aria-label="파일 첨부" title="파일 첨부 (PDF · 워드 · 한글(hwpx) · 텍스트 · 사진)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="aiIn" rows="1" placeholder="무엇이든 물어보세요" aria-label="질문"></textarea><button type="button" id="aiSend" aria-label="보내기" title="보내기"></button></div><input type="file" id="aiFile" accept="application/pdf,.pdf,.docx,.hwpx,.txt,.md,.csv,.json,.html,.htm,.srt,image/*" multiple hidden></div></div>
         <div class="mfpop" id="mfPop" hidden></div>
         <div class="mfbar" id="dcFbar" role="toolbar" aria-label="글 서식">
           <button type="button" data-f="undo" title="실행취소 (Ctrl+Z)" data-i="undo"></button><button type="button" data-f="redo" title="다시실행 (Ctrl+Y)" data-i="redo"></button>
@@ -2122,7 +2160,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v280 · 12-04 18:00</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v283 · 12-06 11:50</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -2254,6 +2292,37 @@ html.kbo #reader{bottom:var(--kb,0px)}
 <script>
 (function(){
 'use strict';
+/* ===== 안드로이드 앱(Capacitor) 연결 층 =====
+   앱으로 열릴 때만 켜진다(사용자 에이전트에 NeulViewerApp 표시). 웹·PWA에서는 아래 값이 모두 꺼져 있어 기존 동작이 그대로다. */
+const NAT=/NeulViewerApp/.test(navigator.userAgent);
+let _nn=null;
+const NN=()=>{if(_nn)return _nn;const C=window.Capacitor;let p=C&&C.Plugins&&C.Plugins.NeulNative;if(!p&&C&&C.registerPlugin)p=C.registerPlugin('NeulNative');if(!p)throw new Error('앱 연결(NeulNative)이 준비되지 않았습니다');return _nn=p;};
+const natB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error||new Error('파일을 읽지 못했습니다'));r.readAsDataURL(blob);});
+function makeNativeSR(){   /* 안드로이드 음성 인식을 브라우저 SpeechRecognition처럼 보이게 하는 어댑터 */
+  let active=null,wired=false;
+  const wire=()=>{if(wired)return;wired=true;NN().addListener('sr',ev=>{if(active)active._ev(ev);});};
+  return class NSR{
+    constructor(){this.lang='ko-KR';this.continuous=true;this.interimResults=true;this.maxAlternatives=1;this.onstart=this.onresult=this.onerror=this.onend=null;this._on=false;this._fin=[];}
+    start(){
+      if(this._on)throw new Error('already started');wire();this._on=true;this._fin=[];active=this;
+      NN().speechStart({lang:this.lang||'ko-KR',max:Math.max(1,this.maxAlternatives||1)}).catch(e=>{this._ev({t:'error',code:/permission|denied/i.test(String(e&&e.message))?'not-allowed':'audio-capture'});this._ev({t:'end'});});
+    }
+    stop(){try{NN().speechStop();}catch(e){}}
+    abort(){try{NN().speechAbort();}catch(e){this._ev({t:'end'});}}
+    _ev(ev){
+      try{
+        if(ev.t==='start'){if(this.onstart)this.onstart();}
+        else if(ev.t==='partial'||ev.t==='final'){
+          const res=(ev.texts||[]).map(t=>({transcript:String(t),confidence:.9}));if(!res.length)return;res.isFinal=ev.t==='final';
+          const results=this._fin.concat([res]);if(res.isFinal)this._fin.push(res);
+          if(this.onresult)this.onresult({resultIndex:results.length-1,results});
+        }
+        else if(ev.t==='error'){if(this.onerror)this.onerror({error:ev.code||'aborted'});}
+        else if(ev.t==='end'){if(!this._on)return;this._on=false;if(active===this)active=null;if(this.onend)this.onend();}
+      }catch(e){console.error(e);}
+    }
+  };
+}
 if(typeof pdfjsLib==='undefined'||typeof PDFLib==='undefined'){
   (function(){var x=document.getElementById('splash');if(x)x.remove();})();
   document.body.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--bg);color:var(--fg);font:15px/1.6 var(--font-ui)"><div><b style="font-size:18px">필수 라이브러리를 불러오지 못했습니다</b><p style="color:var(--fg2);margin:8px 0 14px">인터넷 연결을 확인한 뒤 다시 열어 주세요. 한 번 정상적으로 열면 이후에는 오프라인에서도 열립니다.</p><button onclick="location.reload()" style="height:38px;padding:0 16px;border-radius:9px;background:var(--accent);color:var(--accent-fg);font-weight:700">다시 시도</button></div></div>');
@@ -2573,6 +2642,7 @@ async function makeNotebookBytes(paper,count){
   const d=await PDFLib.PDFDocument.create();for(let i=0;i<count;i++)addPaperPage(d,paper);return toAB(await d.save());
 }
 function download(blob,name){
+  if(NAT){natB64(blob).then(b=>NN().saveFile({name,mime:blob.type||'application/octet-stream',b64:b})).then(()=>toast('다운로드 폴더에 저장했습니다: '+name)).catch(e=>toast('저장하지 못했습니다: '+(e&&e.message||e),'err'));return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);
 }
@@ -3968,6 +4038,26 @@ $('#hwpSave').addEventListener('click',()=>{hwpSave();});
 $('#hwpView').addEventListener('click',async()=>{const id=HWP.doc&&HWP.doc.id;if(await hwpSave()){const did=(HWP.doc&&HWP.doc.id)||id;hwpTeardown();renderCats();renderGrid();
   if(HWP.win&&did){location.href=hwpBase()+'?doc='+encodeURIComponent(did);return;}      /* 새 창이면 이 창에서 그 문서를 바로 열람 */
   if(did){await openDoc(did);if(!S.doc)await closeReader();}else await closeReader();}});
+if(NAT){   /* 안드로이드 뒤로 가기: 열린 것부터 닫고, 더 닫을 게 없으면 앱을 뒤로 보낸다 */
+  const appBack=async()=>{
+    try{
+      const dlg=[...document.querySelectorAll('dialog[open]')].pop();if(dlg){dlg.close();return;}
+      const mm=$('#moreMenu');if(mm&&!mm.hidden){mm.hidden=true;return;}
+      if(typeof aiShelfClose==='function'&&$('#aiSD')&&!$('#aiSD').hidden){aiShelfClose();return;}
+      const rd=$('#reader');
+      if(rd&&!rd.hidden){
+        if(S.mode==='flip'&&rd.classList.contains('chrome')){setChrome(false);return;}
+        if(rd.classList.contains('full')){setFull(false);return;}
+        if(S.tool!=='pan'){setTool('pan');return;}
+        if($('#side')&&$('#side').classList.contains('open')){$('#side').classList.remove('open');return;}
+        await closeReader();return;
+      }
+      NN().exitApp();
+    }catch(e){try{NN().exitApp();}catch(_){}}
+  };
+  window.addEventListener('neulback',appBack);
+  try{NN().ready();}catch(e){}
+}
 window.addEventListener('beforeunload',e=>{let b=false;try{b=(HWP.open&&HWP.dirty)||(!EMBED&&S&&S.doc);}catch(x){}if(b){e.preventDefault();e.returnValue='';}});
 
 /* ================= 열람실: 열기 / 닫기 ================= */
@@ -6714,7 +6804,7 @@ const VF={geo:new Map(),pdf:null,on:false,rec:null,pos:null,armed:false,abs:0,ra
   Tc:null,lastSet:null,userAt:-1e9,ft:0,raf:0,down:false,hlP:null,tap:null,lpDone:0,
   lastObs:0,lastHeard:0,lastScore:0,msg:'',msgT:0,stT:0,t0:0,sm:[],wr:[],vr:[],dis:new Set(),we:0,adj:0,org:null,anchor:.3,adopt:false,jump:null,hold:null,far:null,cand:null,edit:false,lost:false,brk:null,brkKey:'',rateT:0,
   heard:'',errN:0,restartT:0,busy:false,gotAny:false,wd:0,tok:0,fwd:null,lo:null,plT:0,paused:false,man:false,frz:false,offT:null};
-const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SRec=NAT?makeNativeSR():(window.SpeechRecognition||window.webkitSpeechRecognition);
 /* ---- 도구 툴바 설정: 정확도 · 범위 · 속도 (각각 단계) + 상황별 모드(세 값을 한 번에 맞춤) ----
    정확도  : 얼마나 정확히 들려야 그 문단으로 인정하는가 (아래 VF_REC 표)
    범위    : up=위로 거슬러 가는 한도(현재 쪽 분량의 배수) / sc·sec=아래로 다음 쪽을 넘게 건너뛸 때 일치율과 유지 시간 / 전역=거리 제한 없이 확신도로 판단
@@ -8108,20 +8198,150 @@ function aiFmt(t){
   }
   return h+(ul?'</ul>':'');
 }
+/* ---- 카톡식 대화: 시각 표시 · 말풍선 메뉴(꾹 누르기) · 첨부 ---- */
+const aiTm=ts=>{try{return new Date(ts).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});}catch(e){return '';}};
+const aiDay=ts=>{try{return new Date(ts).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});}catch(e){return '';}};
+const aiPlain=t=>String(t||'').replace(/\*\*([^*]+)\*\*/g,'$1').split('\n').map(L=>L.replace(/^\s*#{1,4}\s*/,'').replace(/^\s*[-*•]\s+/,'• ')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+function aiCopy(t){
+  const fb=()=>{try{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0;left:-999px';document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();toast('복사했습니다');}catch(e){toast('복사하지 못했습니다','err');}};
+  try{navigator.clipboard.writeText(t).then(()=>toast('복사했습니다'),fb);}catch(e){fb();}
+}
+async function aiShareText(t){
+  if(NAT){try{await NN().shareText({text:t});}catch(e){toast('공유하지 못했습니다','err');}return;}
+  if(navigator.share){try{await navigator.share({text:t});}catch(e){if(e&&e.name!=='AbortError')aiCopy(t);}return;}
+  aiCopy(t);
+}
+let AIM=-1;
+function aiMenuOpen(i){
+  const m=AI.h[i];if(!m)return;AIM=i;
+  let d=$('#dlgAiMsg');
+  if(!d){
+    d=document.createElement('dialog');d.id='dlgAiMsg';
+    d.innerHTML='<div class="pv"></div><button type="button" data-a="copy">복사</button><button type="button" data-a="share">공유</button><button type="button" data-a="txt">내보내기 (TXT 파일)</button><button type="button" data-a="del" class="dng">삭제</button>';
+    document.body.appendChild(d);
+    d.addEventListener('click',e=>{if(e.target===d){d.close();return;}const b=e.target.closest('button');if(b)aiMenuDo(b.dataset.a);});
+  }
+  const pl=aiPlain(m.t);$('.pv',d).textContent=(pl.slice(0,90)||(m.att&&m.att.length?'첨부파일 '+m.att.length+'개':''))+(pl.length>90?'…':'');
+  if(!d.open)d.showModal();try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}
+}
+function aiMenuDo(a){
+  const m=AI.h[AIM],d=$('#dlgAiMsg');d.close();if(!m)return;
+  const t=aiPlain(m.t);
+  if(a==='copy')aiCopy(t);
+  else if(a==='share')aiShareText(t);
+  else if(a==='txt'){
+    const z=n=>String(n).padStart(2,'0'),D=new Date(m.ts||Date.now()),st=D.getFullYear()+z(D.getMonth()+1)+z(D.getDate())+'_'+z(D.getHours())+z(D.getMinutes());
+    download(new Blob(['﻿'+t+'\n'],{type:'text/plain;charset=utf-8'}),(m.r==='u'?'질문_':'AI답변_')+st+'.txt');
+  }
+  else if(a==='del'){if(!confirm('이 말풍선을 대화에서 지울까요?'))return;AI.h.splice(AIM,1);aiSave();aiRender();}
+}
+function aiMore(i){const b=el('button','aimore',{type:'button',text:'⋯',title:'복사 · 공유 · 내보내기'});b.setAttribute('aria-label','메시지 메뉴');b.addEventListener('click',e=>{e.stopPropagation();aiMenuOpen(i);});return b;}
 function aiRender(){
   const box=$('#aiLog');if(!box)return;box.replaceChildren();$('#aiBox').classList.toggle('hs',AI.h.length>0);
   if(!AI.h.length&&!AI.busy){const d=el('div','aih');d.appendChild(el('b','',{text:'무엇을 도와드릴까요?'}));
     if(!aiHasDoc())d.appendChild(el('small','',{text:S.doc?'이 화면은 글을 읽을 수 없어 문서 없이 답합니다':'문서를 열지 않았습니다 · 무엇이든 물어보세요'}));
     if(aiHasDoc()){const sc=el('small','',{text:AIT.texts&&AIT.sid===S.sid?aiScopeOf(AIT.texts,AI_MAXC).note:'문서 전체를 범위로 답합니다'});d.appendChild(sc);}
+    d.appendChild(el('small','',{text:'＋ 를 눌러 다른 원고·사진을 붙이면 열린 문서와 비교·종합할 수 있습니다'}));
     if(aiHasDoc()){const cs=el('div','aichips');for(const c of AI_CHIPS){const b=el('button','',{type:'button',text:c.l});b.addEventListener('click',()=>aiAsk(c.q));cs.appendChild(b);}d.appendChild(cs);}
     box.appendChild(d);}
-  for(const m of AI.h){
-    if(m.r==='u'){box.appendChild(el('div','aiu',{text:m.t}));continue;}
-    const d=el('div','aia'+(m.err?' err':''));d.innerHTML=aiFmt(m.t);
-    if(!m.err&&!m.note){const mt=el('div','aimeta');if(m.m)mt.append(m.m);const cp=el('button','',{type:'button',text:'복사'});cp.addEventListener('click',()=>{try{navigator.clipboard.writeText(m.t).then(()=>toast('복사했습니다'));}catch(e){}});mt.append(cp);d.appendChild(mt);}
-    box.appendChild(d);}
-  if(AI.busy)box.appendChild(el('div','aiw',{text:AI.st||'생각하는 중'}));
+  let lastDay='',prevA=false;
+  AI.h.forEach((m,i)=>{
+    if(m.ts){const dd=new Date(m.ts).toDateString();if(dd!==lastDay){lastDay=dd;box.appendChild(el('div','aid',{text:aiDay(m.ts)}));prevA=false;}}
+    if(m.note){box.appendChild(el('div','ains',{text:m.t}));return;}
+    if(m.r==='u'){
+      prevA=false;const row=el('div','aiR u');row.appendChild(aiMore(i));if(m.ts)row.appendChild(el('span','tm',{text:aiTm(m.ts)}));
+      const b=el('div','aib aiu');b.dataset.i=i;
+      if(m.att&&m.att.length){const ag=el('div','aiat');for(const a of m.att){if(a.th){const im=el('img');im.src=a.th;im.alt=a.n;ag.appendChild(im);}else{const fc=el('div','fc');fc.appendChild(el('b','',{text:a.lab||'FILE'}));fc.appendChild(el('span','',{text:a.n}));ag.appendChild(fc);}}b.appendChild(ag);}
+      if(m.t)b.appendChild(document.createTextNode(m.t));
+      row.appendChild(b);box.appendChild(row);return;}
+    const row=el('div','aiR a'+(prevA?' cont':''));row.appendChild(prevA?el('div','aiAvs'):el('div','aiAv',{text:'AI'}));
+    const col=el('div','aiCol');if(!prevA)col.appendChild(el('div','aiNm',{text:'AI 도우미'}));
+    const br=el('div','aiBr'),b=el('div','aib aia'+(m.err?' err':''));b.dataset.i=i;b.innerHTML=aiFmt(m.t);
+    br.appendChild(b);br.appendChild(aiMore(i));if(m.ts)br.appendChild(el('span','tm',{text:aiTm(m.ts)}));col.appendChild(br);
+    if(!m.err&&m.m)col.appendChild(el('div','aimeta',{text:m.m}));
+    row.appendChild(col);box.appendChild(row);prevA=true;
+  });
+  if(AI.busy){const row=el('div','aiR a'+(prevA?' cont':''));row.appendChild(prevA?el('div','aiAvs'):el('div','aiAv',{text:'AI'}));const col=el('div','aiCol');if(!prevA)col.appendChild(el('div','aiNm',{text:'AI 도우미'}));const b=el('div','aib aia aiw',{text:AI.st||'생각하는 중'});col.appendChild(b);row.appendChild(col);box.appendChild(row);}
   box.scrollTop=box.scrollHeight;
+}
+/* ---- 첨부: PDF·워드(docx)·한글(hwpx)·텍스트는 글자로, 사진·스캔 PDF는 그림으로 AI에 보낸다 ---- */
+const AI_ATT_MAX=5,AI_ATT_TX=60000,AI_ATT_BYTES=20*1024*1024;
+AI.att=[];AI.attBusy=0;
+const aiXmlDec=x=>x.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+async function aiInflate(e){return e.method===0?e.raw:new Uint8Array(await new Response(new Blob([e.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}
+async function aiImgData(file,maxPx,q,thumbPx){
+  const bm=await createImageBitmap(file),sc=Math.min(1,maxPx/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*sc));c.height=Math.max(1,Math.round(bm.height*sc));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
+  const ts=Math.min(1,thumbPx/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(c.width*ts));t.height=Math.max(1,Math.round(c.height*ts));t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  try{bm.close();}catch(e){}
+  return{b64:c.toDataURL('image/jpeg',q).split(',')[1],th:t.toDataURL('image/jpeg',.7)};
+}
+async function aiPdfAtt(file){
+  await pdfReady;const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,...(pdfW?{worker:pdfW}:{}),cMapUrl:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',cMapPacked:true}).promise;
+  try{
+    const n=doc.numPages;let tx='',tot=0,cut=false;
+    for(let i=1;i<=n;i++){
+      let x='';try{const tc=await (await doc.getPage(i)).getTextContent();x=tc.items.map(o=>o.str).join(' ').replace(/\s+/g,' ').trim();}catch(e){}
+      tot+=x.length;
+      if(!cut){if(tx.length+x.length>AI_ATT_TX){tx+='[p.'+i+'] '+x.slice(0,Math.max(0,AI_ATT_TX-tx.length))+'\n';cut=true;}else if(x)tx+='[p.'+i+'] '+x+'\n';}
+    }
+    if(tot>=n*20)return{k:'txt',lab:'PDF',tx:tx.trim(),cut,pages:n};
+    /* 글자가 없는 스캔본: 앞쪽 몇 쪽을 그림으로 */
+    const imgs=[];let th='';
+    for(let i=1;i<=Math.min(n,6);i++){
+      const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:1400/Math.max(v0.width,v0.height)});
+      const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+      imgs.push(c.toDataURL('image/jpeg',.8).split(',')[1]);
+      if(i===1){const t=document.createElement('canvas'),k=96/Math.max(c.width,c.height);t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);th=t.toDataURL('image/jpeg',.7);}
+    }
+    return{k:'img',lab:'PDF',imgs,th,scan:n>6?'스캔본이라 앞 6쪽만 그림으로 보냅니다':'스캔본이라 그림으로 보냅니다'};
+  }finally{try{doc.destroy();}catch(e){}}
+}
+async function aiMakeAtt(f){
+  const ext=((/\.([a-z0-9]+)$/i.exec(f.name)||[])[1]||'').toLowerCase(),ty=f.type||'';
+  const fin=o=>{o.n=f.name;o.sz=f.size;if(o.k==='txt'){o.tx=(o.tx||'').slice(0,AI_ATT_TX);if(!o.tx.trim())throw new Error('empty');}return o;};
+  if(/^image\//.test(ty)||IMG_RE.test(f.name)){const r=await aiImgData(f,1600,.85,96);return fin({k:'img',lab:'IMG',imgs:[r.b64],th:r.th});}
+  if(ext==='pdf'||ty==='application/pdf')return fin(await aiPdfAtt(f));
+  if(ext==='docx'||ext==='hwpx'){
+    const ents=zipRead(await f.arrayBuffer());if(!ents)throw new Error('zip');let tx='';
+    if(ext==='docx'){const e=ents.find(x=>x.name==='word/document.xml');if(!e)throw new Error('xml');
+      tx=aiXmlDec(new TextDecoder().decode(await aiInflate(e)).replace(/<w:tab\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,''));
+    }else{const es=ents.filter(x=>/^Contents\/section\d+\.xml$/i.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));if(!es.length)throw new Error('xml');
+      for(const e of es){const x=new TextDecoder().decode(await aiInflate(e));for(const para of x.split('</hp:p>')){let L='';para.replace(/<hp:t>([\s\S]*?)<\/hp:t>/g,(_,t)=>{L+=t.replace(/<[^>]+>/g,'');return '';});if(L.trim())tx+=aiXmlDec(L)+'\n';}}}
+    const cut=tx.length>AI_ATT_TX;return fin({k:'txt',lab:ext==='docx'?'DOC':'HWP',tx:tx.replace(/\n{3,}/g,'\n\n').trim(),cut});
+  }
+  if(/^(txt|md|csv|json|html?|srt|text)$/.test(ext)||/^text\//.test(ty)){
+    let tx=await f.text();if(/^html?$/.test(ext))tx=aiXmlDec(tx.replace(/<(script|style)[\s\S]*?<\/\1>/gi,'').replace(/<br\s*\/?>|<\/(p|div|li|h\d|tr)>/gi,'\n').replace(/<[^>]+>/g,''));
+    return fin({k:'txt',lab:ext==='md'?'MD':'TXT',tx:tx.replace(/\n{3,}/g,'\n\n').trim(),cut:tx.length>AI_ATT_TX});
+  }
+  const e=new Error('unsupported');e.unsup=1;throw e;
+}
+async function aiAddFiles(list){
+  for(const f of [...list]){
+    if(AI.att.length+AI.attBusy>=AI_ATT_MAX){toast('첨부는 한 번에 '+AI_ATT_MAX+'개까지입니다');break;}
+    if(f.size>AI_ATT_BYTES){toast(f.name+': 20MB를 넘어 첨부할 수 없습니다','err');continue;}
+    AI.attBusy++;aiTrayRender();
+    try{AI.att.push(await aiMakeAtt(f));}
+    catch(e){if(e&&e.unsup)toast('지원하지 않는 형식입니다. PDF·워드(docx)·한글(hwpx)·텍스트·사진을 붙여 주세요 (hwp·doc는 PDF로 저장해서 붙이세요)','err');else if(e&&e.message==='empty')toast(f.name+': 읽을 수 있는 글자가 없습니다','err');else{logErr('aiAtt',e);toast(f.name+': 읽지 못했습니다','err');}}
+    AI.attBusy--;
+  }
+  aiTrayRender();
+}
+function aiTrayRender(){
+  const t=$('#aiTray');if(!t)return;
+  if(!AI.att.length&&!AI.attBusy){t.hidden=true;t.replaceChildren();return;}
+  t.hidden=false;t.replaceChildren();const tl=el('div','tl');
+  AI.att.forEach((a,i)=>{const it=el('div','ti');if(a.th){const im=el('img');im.src=a.th;im.alt='';it.appendChild(im);}else it.appendChild(el('b','',{text:a.lab}));
+    it.appendChild(el('span','',{text:a.n}));const x=el('button','',{type:'button',text:'✕',title:'빼기'});x.setAttribute('aria-label',a.n+' 빼기');x.addEventListener('click',()=>{AI.att.splice(i,1);aiTrayRender();});it.appendChild(x);tl.appendChild(it);});
+  if(AI.attBusy)tl.appendChild(el('div','ti',{text:'읽는 중…'}));
+  t.appendChild(tl);
+  if(AI.att.length&&!AI.busy){
+    const Q=aiHasDoc()?[['지금 원고와 대조','첨부한 자료와 지금 열려 있는 문서를 대조해서 비교해 주세요. 공통된 내용, 서로 다른 내용, 한쪽에만 있는 내용으로 나누고 출처(문서는 쪽, 첨부는 첨부 번호)를 적어 주세요.'],['차이점만','첨부한 자료와 지금 열려 있는 문서의 차이점만 간단히 목록으로 정리해 주세요. 출처를 적어 주세요.'],['종합해서 새로 정리','첨부한 자료와 지금 열려 있는 문서의 내용을 종합해서 하나의 새로운 글로 정리해 주세요. 중복은 합치고 출처를 구분해 주세요.']]
+      :AI.att.length>1?[['서로 비교','첨부한 자료들을 서로 비교해 주세요. 공통된 내용과 다른 내용으로 나누고 출처(첨부 번호)를 적어 주세요.'],['종합해서 정리','첨부한 자료들의 내용을 종합해서 하나의 새로운 글로 정리해 주세요. 중복은 합치고 출처를 구분해 주세요.']]
+      :[['요약','첨부한 자료를 요약해 주세요.'],['핵심만','첨부한 자료의 핵심만 목록으로 정리해 주세요.']];
+    const tq=el('div','tq');for(const [l,q] of Q){const b=el('button','',{type:'button',text:l});b.addEventListener('click',()=>{if(!AI.busy)aiAsk(q);});tq.appendChild(b);}t.appendChild(tq);
+  }
 }
 function aiUI(){
   const nt=$('#aiNote');if(!nt)return;
@@ -8136,16 +8356,16 @@ function aiSetMode(on){
   dictTitleUI();aiUI();
 }
 async function aiAsk(q){
-  q=(q||'').trim();if(!q||AI.busy)return;
-  if(!dwKey()){AI.h.push({r:'a',t:'Gemini API 키가 필요합니다. 오른쪽 위 ⋯ → API 키 설정에서 넣어 주세요. (받아쓰기 고감도와 같은 키를 씁니다)',err:1});aiRender();return;}
+  q=(q||'').trim();const atts=AI.att.slice();if(!q&&atts.length)q='첨부한 자료를 읽고 핵심을 정리해 주세요.';if(!q||AI.busy||AI.attBusy)return;
+  if(!dwKey()){AI.h.push({r:'a',t:'Gemini API 키가 필요합니다. 오른쪽 위 ⋯ → API 키 설정에서 넣어 주세요. (받아쓰기 고감도와 같은 키를 씁니다)',err:1,ts:Date.now()});aiRender();return;}
   await aiLoad();
   /* 이전 대화(오류 제외)를 순서대로 넘긴다. 같은 역할이 이어지면 합친다. */
-  const turns=[];for(const m of AI.h.filter(m=>!m.err&&!m.note).slice(-12)){const role=m.r==='u'?'user':'model',t=m.t.slice(0,3000),l=turns[turns.length-1];if(l&&l.role===role)l.parts[0].text+='\n'+t;else turns.push({role,parts:[{text:t}]});}
+  const turns=[];for(const m of AI.h.filter(m=>!m.err&&!m.note).slice(-12)){const role=m.r==='u'?'user':'model',t=((m.att&&m.att.length)?'[첨부: '+m.att.map(a=>a.n).join(', ')+'] ':'')+m.t.slice(0,3000),l=turns[turns.length-1];if(l&&l.role===role)l.parts[0].text+='\n'+t;else turns.push({role,parts:[{text:t}]});}
   while(turns.length&&turns[0].role!=='user')turns.shift();
   while(turns.length&&turns[turns.length-1].role==='user')turns.pop();   /* 답을 못 받은 이전 질문은 빼서 같은 역할이 연달아 가지 않게 */
-  AI.h.push({r:'u',t:q});AI.busy=true;AI.st='생각하는 중';aiRender();aiUI();
+  const curMsg={r:'u',t:q,ts:Date.now(),att:atts.map(a=>({n:a.n,lab:a.lab,th:a.th||'',tx:a.tx||'',cut:!!a.cut,k:a.k}))};AI.h.push(curMsg);AI.att=[];aiTrayRender();AI.busy=true;AI.st='생각하는 중';aiRender();aiUI();
   const ac=new AbortController();AI.ctrl=ac;AI.w429=0;AI.dd=false;const key=AI.key,log=[],hasDoc=aiHasDoc();
-  const push=m=>{if(AI.key===key)AI.h.push(m);};
+  const push=m=>{if(AI.key===key){m.ts=Date.now();AI.h.push(m);}};
   try{
     let ctx='',img=null;
     if(hasDoc){
@@ -8162,10 +8382,20 @@ async function aiAsk(q){
       sc=await aiScope(AI_MAXC);
       if(!sc.whole&&sc.blank<sc.n&&!AI.h.some(m=>m.note===sc.note))push({r:'a',t:sc.note,note:sc.note});   /* 한 번에 못 읽는 책이면 답보다 먼저 알린다 */
     }
+    /* 첨부: 글자는 최근 3개(이번에 붙인 것 포함)를 매번 함께 보내고, 그림은 붙인 그 요청에만 보낸다 */
+    const pool=[];let ci=0;for(const m of AI.h)if(m.r==='u'&&m.att)for(const a of m.att)pool.push({a,src:m===curMsg?atts[ci++]:null});
+    const rec=pool.slice(-Math.max(3,atts.length));let attBlock='';const imgParts=[];
+    if(rec.length){const cap=Math.min(AI_ATT_TX,Math.floor(90000/rec.length));
+      for(const o of rec){const no=pool.indexOf(o)+1,a=o.a;
+        if(a.tx)attBlock+='[첨부파일 '+no+'] "'+a.n+'"'+(a.cut?' (앞부분만)':'')+'\n'+a.tx.slice(0,cap)+'\n[첨부파일 '+no+' 끝]\n\n';
+        else if(o.src&&o.src.imgs){for(const g of o.src.imgs){if(imgParts.length>=24)break;imgParts.push({text:'[첨부 그림 '+no+': '+a.n+']'});imgParts.push({inline_data:{mime_type:'image/jpeg',data:g}});}}
+        else attBlock+='(이전에 첨부한 그림 '+no+' "'+a.n+'"은 이번 요청에는 다시 보내지 않았습니다. 필요하면 사용자에게 다시 붙여 달라고 하세요)\n\n';}}
+    const hasAtt=!!(attBlock||imgParts.length);
     const mkSys=()=>'당신은 사용자가 쓰는 PDF 뷰어에 들어 있는 만능 AI 도우미입니다. 문서에 관한 질문뿐 아니라 요약, 번역, 설명, 글쓰기, 아이디어, 계산, 일반 지식 등 무엇이든 자유롭게 도와주세요. 기본 언어는 한국어이고 사용자가 다른 언어를 원하면 그 언어로 답하세요.'
       +(hasDoc?' 사용자가 문서를 열어 두고 있고, 질문과 같은 메시지 안에 [문서 전문]이 [12쪽]처럼 쪽 표시와 함께 주어집니다'+(sc.whole?'(문서 전체).':'(긴 책이라 전체 지도[목차·쪽별 첫머리]와 1~'+sc.K+'쪽 본문만 포함. 그 밖 내용이 필요하면 지도를 보고 get_pages(쪽 범위 읽기)와 search_doc(낱말 찾기) 도구로 해당 부분을 읽어서 답하세요. 본문을 직접 읽지 않은 부분은 지도만 보고 추측하지 말고, 읽은 범위가 한정됐다면 답에서 한 줄로 밝히세요).')
         +' 모든 질문은 기본적으로 문서 전체를 범위로 답하세요. 사용자가 지금 보는 쪽이나 특정 쪽·장·절·구간에 한정하지 마세요. 오직 질문한 사람이 범위를 직접 말했을 때("3장에서", "10~20쪽", "이 쪽·여기·지금 보는 쪽")에만 그 범위 안의 내용으로만 답하고 다른 범위의 내용을 섞지 마세요. 문서에서 얻은 내용에는 문장 끝에 (12쪽)처럼 쪽을 적고, 문서에 없는 내용은 추측하지 말고 없다고 말하세요.':'')
-      +' 불필요한 인사말은 생략하고, 목록은 "- "로 쓰세요.';
+      +' 불필요한 인사말은 생략하고, 목록은 "- "로 쓰세요.'
+      +(hasAtt?' 사용자가 [첨부파일 N]이나 [첨부 그림 N]을 붙였습니다. 열려 있는 문서와 첨부 자료는 서로 다른 자료입니다. 대조·비교를 요청하면 공통된 내용, 서로 다른 내용, 한쪽에만 있는 내용으로 나누어 정리하고, 종합을 요청하면 두 자료를 합친 새 글을 쓰되 없는 내용을 지어내지 마세요. 출처는 문서는 (12쪽), 첨부는 (첨부1) 또는 (첨부1 p.3)처럼 구분해 적으세요. 첨부 PDF의 p.3은 그 PDF의 3쪽이지 열린 문서의 3쪽이 아닙니다.':'');
     const docBlock=()=>hasDoc&&sc.text?'[문서 전문] "'+((S.doc&&(S.doc.title||S.doc.name))||'문서')+'" · 총 '+sc.n+'쪽'+(sc.whole?'':' (지도+1~'+sc.K+'쪽 본문)')+'\n\n'+sc.text+'\n[문서 전문 끝]\n\n':'';
     /* 문서가 글자 없는 스캔본이면 지금 보는 쪽과 앞뒤 쪽을 그림으로 보낸다 */
     const scanned=hasDoc&&sc.blank>=sc.n*.8;let scanImgs=[],scanPg=[];
@@ -8175,7 +8405,7 @@ async function aiAsk(q){
       const nt='이 문서는 글자가 없는 스캔본이라 내용을 글로 읽을 수 없습니다. 지금 보는 쪽 앞뒤('+scanPg.join('·')+'쪽)를 그림으로 보내 답합니다. 다른 쪽은 그 쪽으로 이동해서 물어보세요.';
       if(!AI.h.some(m=>m.note===nt))push({r:'a',t:nt,note:nt});
     }
-    const mkFirst=()=>{const f=[{text:docBlock()+ctx+(ctx?'[질문]\n':'')+q}];if(img)f.push({inline_data:{mime_type:'image/jpeg',data:img}});
+    const mkFirst=()=>{const f=[{text:docBlock()+attBlock+ctx+(ctx||attBlock?'[질문]\n':'')+q}];for(const g of imgParts)f.push(g);if(img)f.push({inline_data:{mime_type:'image/jpeg',data:img}});
       if(scanned&&!img)for(let k=0;k<scanImgs.length;k++){f.push({text:'['+scanPg[k]+'쪽 그림]'});f.push({inline_data:{mime_type:'image/jpeg',data:scanImgs[k]}});}return f;};
     const first=mkFirst();
     let contents=[...turns,{role:'user',parts:first}];
@@ -8205,7 +8435,7 @@ async function aiAsk(q){
     }
     if(!text){push({r:'a',t:'답을 만들지 못했습니다. 질문을 바꾸거나 더 구체적으로 다시 해 보세요.',err:1});return;}
     const sent=hasDoc?(scanned?'스캔 그림 '+scanPg.join('·')+'쪽':(sc.text?(sc.whole?'문서 전체 '+sc.n+'쪽':'지도+1~'+sc.K+'쪽')+' ('+(Math.round(sc.chars/1000)/10)+'만 자)':'문서 글자 없음')):'';
-    push({r:'a',t:text,m:[sent?'보낸 범위: '+sent:'',log.length?'읽은 곳: '+[...new Set(log)].join(' · '):''].filter(Boolean).join(' · ')});
+    push({r:'a',t:text,m:[sent?'보낸 범위: '+sent:'',atts.length?'첨부 '+atts.length+'개':'',log.length?'읽은 곳: '+[...new Set(log)].join(' · '):''].filter(Boolean).join(' · ')});
     if(AI.key===key)aiSave();
   }catch(e){
     if(e&&e.name==='AbortError')push({r:'a',t:'멈췄습니다.',err:1});
@@ -8254,18 +8484,34 @@ function aiShelfSync(){   /* 서재 상단바 AI 단추 상태 + 문서를 열�
   if(b){const on=!!(d&&!d.hidden);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}
 }
 function aiWire(){
-  const inp=$('#aiIn'),send=()=>{const v=inp.value;if(AI.busy)return;inp.value='';inp.style.height='';aiAsk(v);};
+  const inp=$('#aiIn'),send=()=>{const v=inp.value;if(AI.busy||AI.attBusy||(!v.trim()&&!AI.att.length))return;inp.value='';inp.style.height='';aiAsk(v);};
   $('#aiSend').addEventListener('click',()=>{if(AI.busy){if(AI.ctrl)AI.ctrl.abort();return;}send();});
   inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px';});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send();}});
   $('#aiLog').addEventListener('click',e=>{const b=e.target.closest('.aipg');if(!b||!S.pdf)return;const i=Math.max(0,Math.min(S.pdf.numPages-1,(+b.dataset.p||1)-1));try{goTo(i,true);}catch(x){}});
+  /* 첨부: + 단추 · 붙여넣기 · 끌어놓기 */
+  const af=$('#aiFile');$('#aiPlus').addEventListener('click',()=>af.click());
+  af.addEventListener('change',()=>{const l=[...af.files];af.value='';if(l.length)aiAddFiles(l);});
+  inp.addEventListener('paste',e=>{const l=[...((e.clipboardData&&e.clipboardData.files)||[])];if(l.length){e.preventDefault();aiAddFiles(l);}});
+  const bx=$('#aiBox');
+  bx.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();e.stopPropagation();bx.classList.add('dragov');}});
+  bx.addEventListener('dragleave',e=>{if(!bx.contains(e.relatedTarget))bx.classList.remove('dragov');});
+  bx.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();e.stopPropagation();bx.classList.remove('dragov');aiAddFiles(e.dataTransfer.files);});
+  /* 말풍선 꾹 누르기(터치) · 오른쪽 클릭(마우스) → 복사·공유·내보내기·삭제 */
+  const lg=$('#aiLog');let lp=null,sup=0;
+  const lpClear=()=>{if(lp){clearTimeout(lp.t);if(lp.b)lp.b.classList.remove('lp');lp=null;}};
+  lg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.button>0)return;const b=e.target.closest('.aib[data-i]');if(!b)return;lpClear();lp={x:e.clientX,y:e.clientY,b,t:setTimeout(()=>{const i=+b.dataset.i;sup=Date.now();lpClear();aiMenuOpen(i);},450)};});
+  lg.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)lpClear();});
+  for(const ev of ['pointerup','pointercancel','scroll'])lg.addEventListener(ev,lpClear,{passive:true});
+  lg.addEventListener('contextmenu',e=>{const b=e.target.closest('.aib[data-i]');if(!b)return;e.preventDefault();if(Date.now()-sup<800)return;sup=Date.now();lpClear();aiMenuOpen(+b.dataset.i);});
+  lg.addEventListener('click',e=>{if(Date.now()-sup<800){e.preventDefault();e.stopPropagation();}},true);
   $('#rAi').addEventListener('click',()=>{
     const pane=$('#dictPane');$('#moreMenu').hidden=true;
     if(!pane.hidden&&AI.on){dictStop();dictPaneShow(false);return;}
     if(!pane.hidden){aiSetMode(true);dictRender();return;}
     dictPaneShow(true);aiSetMode(true);dictRender();if(!matchMedia('(pointer:coarse)').matches)inp.focus();});
   $('#aiSet').addEventListener('click',dictSettings);
-  $('#aiClr').addEventListener('click',()=>{if(!AI.h.length)return;if(!confirm('이 문서의 AI 대화를 모두 지울까요?'))return;AI.h=[];aiSave();aiRender();});
+  $('#aiClr').addEventListener('click',()=>{if(!AI.h.length)return;if(!confirm('이 문서의 AI 대화를 모두 지울까요?'))return;AI.h=[];AI.att=[];aiSave();aiRender();aiTrayRender();});
   setInterval(()=>{const p=$('#dictPane');if(!AI.on||!p||p.hidden)return;if(AI.key!==aiDocKey()){AI.loaded=false;aiLoad();}aiUI();},1500);
   $('#shAi').addEventListener('click',()=>{const d=$('#aiSD');if(d&&!d.hidden)aiShelfClose();else aiShelfOpen();});
   setInterval(aiShelfSync,600);aiUI();
@@ -9377,7 +9623,16 @@ function gLoadScript(){
   });
 }
 function gWake(tok,err){const w=gWaiters;gWaiters=[];for(const x of w){try{err?x.rej(err):x.res(tok);}catch(e){}}}
+const NAT_SCOPES=[G_SCOPE];
+async function gNativeToken(interactive){   /* 앱에서는 구글 웹 로그인 창 대신 안드로이드 구글 승인 화면을 쓴다 */
+  if(gSignedIn())return gTok.access_token;
+  const r=await NN().authorize({scopes:NAT_SCOPES,interactive:!!interactive});
+  if(!r||!r.accessToken)throw new Error('로그인 토큰을 받지 못했습니다');
+  gTok={access_token:r.accessToken,expires_at:Date.now()+50*60*1000,hint:(gTok&&gTok.hint)||gHint()||''};gSaveTok();
+  return gTok.access_token;
+}
 function gGetToken(interactive){
+  if(NAT)return gNativeToken(interactive);
   return new Promise(async(res,rej)=>{
     try{await gLoadScript();}catch(e){rej(e);return;}
     if(!gClient){
@@ -9399,6 +9654,7 @@ function gGetToken(interactive){
 }
 async function gFetchHint(token){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+token}});if(!r.ok)return;const j=await r.json(),h=j.email||j.sub||'';if(h){if(gTok)gTok.hint=h;localStorage.setItem(GK.hint,h);}}catch(e){}}
 function gSignOut(){
+  if(NAT&&gTok&&gTok.access_token){try{fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(gTok.access_token),{method:'POST'}).catch(()=>{});}catch(e){}}
   if(gTok&&gTok.access_token&&window.google&&google.accounts&&google.accounts.oauth2){try{google.accounts.oauth2.revoke(gTok.access_token,()=>{});}catch(e){logErr('gSignOut',e);}}
   gTok=null;try{localStorage.removeItem(GK.tok);}catch(e){logErr('gSignOut',e);}
 }
@@ -10538,13 +10794,20 @@ async function docShareMake(withAnn){
 let shFiles=null;
 /* 파일만 공유창에 넘긴다 (제목·글을 같이 넘기면 일부 앱이 파일 대신 글만 채팅창에 붙여 넣는다). 손길이 이미 만료됐으면 false → 「공유하기」 단추로 */
 async function shareNow(){
-  const f=shFiles;if(!f||!navigator.share||!navigator.canShare)return false;
+  const f=shFiles;if(NAT&&f){try{await natShare(f);return true;}catch(e){return false;}}
+  if(!f||!navigator.share||!navigator.canShare)return false;
   const data={files:f};if(!navigator.canShare(data))return false;
   try{if(navigator.userActivation&&!navigator.userActivation.isActive)return false;await navigator.share(data);return true;}
   catch(e){if(e&&e.name==='AbortError')return true;return false;}
 }
+async function natShare(files){
+  const arr=[];for(const f of files)arr.push({name:f.name,mime:f.type||'application/octet-stream',b64:await natB64(f)});
+  await NN().shareFiles({files:arr});
+}
 async function edShareGo(){
-  const f=shFiles;if(!f)return;const data={files:f};
+  const f=shFiles;if(!f)return;
+  if(NAT){try{await natShare(f);$('#dlgShare').close();}catch(e){toast('공유에 실패했습니다: '+(e&&e.message||e),'err');}return;}
+  const data={files:f};
   if(navigator.canShare&&navigator.canShare(data)){
     try{await navigator.share(data);$('#dlgShare').close();}catch(e){if(e&&e.name!=='AbortError')toast('공유에 실패했습니다: '+(e.message||e),'err');}
   }else toast('이 기기·브라우저는 파일 공유를 지원하지 않습니다. 「내려받기」를 쓰세요','err');
