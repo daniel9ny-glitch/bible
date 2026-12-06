@@ -2164,7 +2164,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v285 · 12-06 13:00</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v286 · 12-06 22:10</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -8256,8 +8256,8 @@ function aiMenuDo(a){
   else if(a==='del'){if(!confirm('이 말풍선을 대화에서 지울까요?'))return;AI.h.splice(AIM,1);aiSave();aiRender();}
 }
 function aiMore(i){const b=el('button','aimore',{type:'button',text:'⋯',title:'복사 · 공유 · 내보내기'});b.setAttribute('aria-label','메시지 메뉴');b.addEventListener('click',e=>{e.stopPropagation();const r=b.getBoundingClientRect();aiMenuOpen(i,{x:r.left,y:r.bottom});});return b;}
-function aiRender(){
-  const box=$('#aiLog');if(!box)return;box.replaceChildren();$('#aiBox').classList.toggle('hs',AI.h.length>0);
+function aiRender(mode){
+  const box=$('#aiLog');if(!box)return;const keepTop=box.scrollTop,had=box.childElementCount>0&&AI.rkey===AI.key;AI.rkey=AI.key;box.replaceChildren();$('#aiBox').classList.toggle('hs',AI.h.length>0);
   if(!AI.h.length&&!AI.busy){const d=el('div','aih');d.appendChild(el('b','',{text:'무엇을 도와드릴까요?'}));
     if(!aiHasDoc())d.appendChild(el('small','',{text:S.doc?'이 화면은 글을 읽을 수 없어 문서 없이 답합니다':'문서를 열지 않았습니다 · 무엇이든 물어보세요'}));
     if(aiHasDoc()){const sc=el('small','',{text:AIT.texts&&AIT.sid===S.sid?aiScopeOf(AIT.texts,AI_MAXC).note:'문서 전체를 범위로 답합니다'});d.appendChild(sc);}
@@ -8282,7 +8282,14 @@ function aiRender(){
     row.appendChild(col);box.appendChild(row);prevA=true;
   });
   if(AI.busy){const row=el('div','aiR a'+(prevA?' cont':''));row.appendChild(prevA?el('div','aiAvs'):el('div','aiAv',{text:'AI'}));const col=el('div','aiCol');if(!prevA)col.appendChild(el('div','aiNm',{text:'AI 도우미'}));const b=el('div','aib aia aiw',{text:AI.st||'생각하는 중'});col.appendChild(b);row.appendChild(col);box.appendChild(row);}
-  box.scrollTop=box.scrollHeight;
+  /* 스크롤: 기다리는 중엔 맨 아래(내 질문과 '생각하는 중'이 보이게), 답이 도착하면 내 질문을 창 가운데에 두어 답을 위에서부터 읽으며 내려가게, 그 밖(삭제·메뉴 등)은 읽던 위치 유지 */
+  if(AI.busy||(!had&&mode!=='ans'))box.scrollTop=box.scrollHeight;
+  else if(mode==='ans'){
+    const us=box.querySelectorAll('.aiR.u'),q=us[us.length-1];
+    if(q){const br=box.getBoundingClientRect(),qr=q.getBoundingClientRect(),top=qr.top-br.top+box.scrollTop,h=box.clientHeight;
+      box.scrollTop=Math.max(0,qr.height>h*.9?top-8:top-(h-qr.height)/2);}
+    else box.scrollTop=box.scrollHeight;
+  }else box.scrollTop=keepTop;
 }
 /* ---- 첨부: PDF·워드(docx)·한글(hwpx)·텍스트는 글자로, 사진·스캔 PDF는 그림으로 AI에 보낸다 ---- */
 const AI_ATT_MAX=5,AI_ATT_TX=60000,AI_ATT_BYTES=20*1024*1024;
@@ -8467,7 +8474,7 @@ async function aiAsk(q){
   }catch(e){
     if(e&&e.name==='AbortError')push({r:'a',t:'멈췄습니다.',err:1});
     else{logErr('aiAsk',e);push({r:'a',t:'AI 응답을 받지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.',err:1});}
-  }finally{AI.busy=false;AI.ctrl=null;aiRender();aiUI();}
+  }finally{AI.busy=false;AI.ctrl=null;aiRender('ans');aiUI();}
 }
 /* 서재(문서가 없을 때): 늘성경처럼 좁은 화면은 아래, 넓은 화면은 좌·우 옆에 붙여 열고, 끌어서 크기를 바꾼다 */
 const ASZ={w:0,h:0,side:'R'};
