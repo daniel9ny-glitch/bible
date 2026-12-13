@@ -922,7 +922,7 @@ kbd{display:inline-block;min-width:24px;padding:2px 7px;border-radius:6px;border
 #ttsBar.vfmin #ttsDot{width:26px!important;height:26px!important}
 #ttsBar.vfmin #ttsDot svg{width:18px;height:18px}
 #ttsBar.vfmin.blink #ttsDot{animation:ttsBlink 1.05s ease-in-out infinite}
-#rTts.on,#rTone.on,#rVf.on,#rDict.on,#rAi.on,#shAi.on{color:var(--accent);background:var(--accent-soft)}
+#rTts.on,#rTone.on,#rVf.on,#rDict.on,#rAi.on,#rBS.on,#shAi.on{color:var(--accent);background:var(--accent-soft)}
 #aiSD{position:fixed;z-index:60;display:flex;flex-direction:column;background:var(--surface);color:var(--fg);box-shadow:0 0 28px rgba(0,0,0,.18);min-width:0;min-height:0}#aiSD[hidden]{display:none}
 #aiSD[data-side=right]{top:0;right:0;bottom:0;width:var(--asw,380px);border-left:1px solid var(--line)}
 #aiSD[data-side=left]{top:0;left:0;bottom:0;width:var(--asw,380px);border-right:1px solid var(--line)}
@@ -1498,6 +1498,19 @@ body.spoid,body.spoid *{cursor:crosshair!important}
 @media (max-width:700px){#bibleRow:has(.dpane:not([hidden])){flex-direction:column}#bibleRow>.dpane{order:1;width:auto;min-width:0;height:var(--dph,34%);border-right:0;border-top:1px solid var(--line)}}
 #reader.bible #moreMenu>hr,#reader.bible #moreMenu .mhint,#reader.bible #mDyn,#reader.bible #moreMenu button[data-act]:not(.bonly),#reader.bible #moreMenu .mgrp,#reader.bible #moreMenu .msub{display:none!important}
 #bibleFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
+/* 늘성경 사이드창: 문서 옆에 나란히 둔다. 창(iframe)은 옮기지 않고(옮기면 다시 불러온다) 사이드창의 빈 칸 위에 겹쳐 놓는다 */
+#reader.bsideon:not(.bible) #bibleRow{display:flex;position:absolute;inset:0;visibility:hidden;pointer-events:none;z-index:14}
+#reader.bsideon:not(.bible) #bibleFrame{visibility:visible;pointer-events:auto}
+#reader.bsdrag #bibleFrame{pointer-events:none!important}
+#bSide{width:var(--bsw,min(42vw,520px));min-width:280px;order:99;z-index:12;background:var(--bg);border-left:1px solid var(--line)}
+#bSide.dL{order:-1;border-left:0;border-right:1px solid var(--line)}
+#bSide .bsslot{flex:1;min-height:0;position:relative}
+#bSide:not(.dL) .bsslot{margin-left:8px}#bSide.dL .bsslot{margin-right:8px}   /* 창 크기를 잡는 손잡이 자리: 겹쳐 놓은 창이 손잡이를 가리지 않게 8px 비운다 */
+#bSide .dphead .bsic{width:20px;height:20px;flex:none;color:var(--bible);display:grid;place-items:center}#bSide .dphead .bsic svg{width:18px;height:18px}
+@media (min-width:701px){#bSide:not(.dL) .dpgrip{right:auto;left:-7px}}
+@media (max-width:700px){#bSide{width:auto;min-width:0;height:var(--bsh,45%);order:98;border-left:0;border-top:1px solid var(--line)}#bSide.dL{order:98;border-right:0}#bSide .bsslot,#bSide.dL .bsslot,#bSide:not(.dL) .bsslot{margin:8px 0 0}#bsLR{display:none}}
+#reader.cmp #rBS,#reader.hwpt #rBS{display:none!important}
+#rBS.on{color:var(--accent);background:var(--accent-soft)}
 /* 대조 보기: 탭을 다른 탭 위로 끌어 놓으면 두 문서를 나란히 연다 */
 #cmpWrap{position:absolute;inset:0;display:none;flex-direction:row;background:var(--bg)}
 #reader.cmp #cmpWrap{display:flex}#reader.cmp #bibleFrame{display:none}
@@ -1532,7 +1545,7 @@ body.spoid,body.spoid *{cursor:crosshair!important}
 html.embed #rTabs,html.embed #rBack,html.embed #rHwpEdit{display:none!important}
 #reader.bible .rbody,#reader.bible .barTab{display:none!important}
 #reader.bible .palette,#reader.bible .paldet,#reader.bible .palshow,#reader.bible .fab,#reader.bible .fbar,#reader.bible .vftools,#reader.bible .ttsbar{display:none!important}   /* 늘성경 탭에는 필기 도구가 필요 없다 */
-#reader.bible .rbar>*:not(#rBack):not(#rBackX):not(#rTabs):not(.rtitle):not(.grow):not(#rFold):not(#rDict):not(#rAi):not(#rMore):not(#moreMenu):not(#hwpTools):not(#cmpTools){display:none!important}
+#reader.bible .rbar>*:not(#rBack):not(#rBackX):not(#rTabs):not(.rtitle):not(.grow):not(#rFold):not(#rDict):not(#rAi):not(#rBS):not(#rMore):not(#moreMenu):not(#hwpTools):not(#cmpTools){display:none!important}
 #reader.bible #rFold{display:grid!important}
 #reader.bible.bfold .rbar{display:none!important}
 #reader.bible.bfold .barTab{display:grid!important}   /* 늘성경 탭의 상단바 접기 */
@@ -1757,6 +1770,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
       <button class="icon-btn" id="rVf" title="음성 따라가기 (말씀을 듣고 원고 위치 표시)" aria-label="음성 따라가기" aria-pressed="false"><span data-i="ear"></span></button>
       <button class="icon-btn" id="rDict" title="메모 및 번역 (받아쓰기)" aria-label="메모 및 번역" aria-pressed="false"><span data-i="doc-edit"></span></button>
       <button class="icon-btn" id="rAi" title="AI 도우미 (요약 · 질문)" aria-label="AI 도우미" aria-pressed="false"><span data-i="sparkle"></span></button>
+      <button class="icon-btn" id="rBS" title="늘성경 사이드창 열기 (문서 옆에 나란히)" aria-label="늘성경 사이드창" aria-pressed="false"><span data-i="bible"></span></button>
       <button class="icon-btn" id="rFind" aria-label="본문 검색" title="본문 검색 (Ctrl+F)"><span data-i="search"></span></button>
       <button class="icon-btn" id="rMark" aria-label="이 쪽 북마크" title="이 쪽 북마크"><span data-i="bookmark"></span></button>
       <button class="icon-btn" id="rFold" aria-label="상단바 접기" title="상단바 접기"><span class="fi-on" data-i="chev-up"></span><span class="fi-off" data-i="chev-up-off"></span></button>
@@ -1916,6 +1930,9 @@ html.kbo #reader{bottom:var(--kb,0px)}
         </div>
       </div>
       </div>
+      <section class="dpane" id="bSide" hidden aria-label="늘성경 사이드창"><div class="dpgrip" id="bsGrip" role="separator" aria-label="늘성경 창 크기 조절" title="끌어서 크기 조절 (두 번 누르면 처음 크기)"></div>
+        <div class="dphead"><span class="bsic" data-i="bible"></span><b>늘성경</b><button type="button" class="btn dsic" id="bsLR" aria-label="왼쪽/오른쪽으로 옮기기" title="왼쪽/오른쪽으로 옮기기"><span data-i="arrows-h"></span></button><button type="button" class="btn dsic" id="bsTab" aria-label="탭으로 열기" title="탭으로 열기 (전체 화면)"><span data-i="expand"></span></button><button type="button" class="btn dsic" id="bsX" aria-label="사이드창 닫기" title="닫기"><span data-i="x"></span></button></div>
+        <div class="bsslot" id="bsSlot"></div></section>
       <section class="dpane" id="dictPane" hidden aria-label="메모 및 번역"><div class="dpgrip" id="dpGrip" role="separator" aria-label="메모 창 크기 조절" title="끌어서 크기 조절 (두 번 누르면 처음 크기)"></div>
         <div class="dphead"><button type="button" class="btn dsic" id="dcList" aria-label="저장된 받아쓰기 목록" title="저장된 받아쓰기 목록"><span data-i="list-ul"></span></button><b id="dcTitle" title="눌러서 제목 바꾸기">메모 및 번역</b><i class="rdot dfd" id="dcFoldDot" data-l="off" aria-hidden="true"></i><button type="button" class="btn dsic" id="dcFold" aria-label="받아쓰기 창 접기" title="창 접기 (받아쓰기는 계속됩니다)"><span data-i="fold-l"></span></button><button type="button" class="btn dsic" id="dcClose" aria-label="받아쓰기 닫기" title="닫기 (받아쓰기도 멈춥니다)">✕</button><button type="button" class="btn dsic" id="dcMore" aria-label="메뉴" aria-haspopup="true" aria-expanded="false" title="메뉴">⋯</button>
           <div class="dpmenu" id="dpMenu" role="menu" hidden><button type="button" class="dpmi" id="dcCopy" role="menuitem">복사 <small>서식 포함</small></button><button type="button" class="dpmi" id="dcTxt" role="menuitem">TXT 파일로 내보내기</button><button type="button" class="dpmi" id="dcSet" role="menuitem">받아쓰기 설정 <small>고감도·소리 증폭</small></button><button type="button" class="dpmi" id="dcSide" role="menuitem">왼쪽/오른쪽으로 옮기기</button><button type="button" class="dpmi" id="aiSet" role="menuitem">API 키 설정 <small>받아쓰기와 같은 키</small></button><hr><button type="button" class="dpmi dng" id="aiClr" role="menuitem">대화 지우기</button><button type="button" class="dpmi dng" id="dcClr" role="menuitem">전체 지우기</button></div></div>
@@ -2164,7 +2181,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v286 · 12-06 22:10</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v287 · 12-13 12:00</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -4049,6 +4066,7 @@ if(NAT){   /* 안드로이드 뒤로 가기: 열린 것부터 닫고, 더 닫을
       const mm=$('#moreMenu');if(mm&&!mm.hidden){mm.hidden=true;return;}
       if(typeof aiShelfClose==='function'&&$('#aiSD')&&!$('#aiSD').hidden){aiShelfClose();return;}
       const rd=$('#reader');
+      if(BSIDE.shown){BSIDE.on=false;bsideSync();return;}
       if(rd&&!rd.hidden){
         if(S.mode==='flip'&&rd.classList.contains('chrome')){setChrome(false);return;}
         if(rd.classList.contains('full')){setFull(false);return;}
@@ -4478,18 +4496,87 @@ function bibleFrame(){
 }
 function setBibleFold(f){$('#reader').classList.toggle('bfold',!!f);lsSet('neul-biblefold',f?'1':'0');}
 function showBible(){
-  S.bible=true;const rd=$('#reader');$('#shelf').hidden=true;rd.hidden=false;rd.classList.remove('chrome','full');rd.classList.add('bible');rd.classList.toggle('bfold',lsGet('neul-biblefold')==='1');
+  BSIDE.on=false;S.bible=true;const rd=$('#reader');$('#shelf').hidden=true;rd.hidden=false;rd.classList.remove('chrome','full');rd.classList.add('bible');rd.classList.toggle('bfold',lsGet('neul-biblefold')==='1');
   $('#rTitle').textContent='늘성경';$('#rSub').textContent='';
   const hadF=!!$('#bibleFrame');bibleFrame();{const p=$('#dictPane'),row=$('#bibleRow');if(p&&row&&p.parentNode!==row)row.insertBefore(p,row.firstChild);const mm=$('#moreMenu');if(mm&&row&&mm.parentNode!==row){mm.hidden=true;row.appendChild(mm);}}if(hadF)setTimeout(()=>{try{bibleSyncKick();}catch(e){}},300);tabsAdd(BIBLE_ID);
 }
 function hideBible(){if(CMP.on||$('#cmpWrap'))cmpStop();S.bible=false;$('#reader').classList.remove('bible','bfold');if(!$('#dictPane').hidden||DICT.on){dictStop();dictPaneShow(false);}const p=$('#dictPane'),rb=document.querySelector('#reader .rbody');if(p&&rb&&p.parentNode!==rb)rb.appendChild(p);const mm=$('#moreMenu');if(mm&&rb&&mm.parentNode!==rb){mm.hidden=true;rb.appendChild(mm);}}
+/* ----- 늘성경 사이드창: 탭 ↔ 사이드창 전환 ----- */
+const BSIDE={on:false,shown:false,prevDoc:'',raf:0};
+function bsidePlace(){
+  if(!BSIDE.shown)return;const f=$('#bibleFrame'),sl=$('#bsSlot');if(!f||!sl)return;
+  const op=f.offsetParent||f.parentNode,or=op.getBoundingClientRect(),r=sl.getBoundingClientRect(),st=f.style;
+  st.position='absolute';st.inset='auto';st.margin='0';st.right='auto';st.bottom='auto';
+  st.left=(r.left-or.left-(op.clientLeft||0))+'px';st.top=(r.top-or.top-(op.clientTop||0))+'px';st.width=r.width+'px';st.height=r.height+'px';BSIDE.placed=true;
+}
+function bsidePlaceSoon(){if(BSIDE.raf)return;BSIDE.raf=requestAnimationFrame(()=>{BSIDE.raf=0;bsidePlace();});}
+function bsideUnplace(){if(!BSIDE.placed)return;BSIDE.placed=false;const f=$('#bibleFrame');if(!f)return;for(const p of['position','inset','margin','right','bottom','left','top','width','height'])f.style.removeProperty(p);}
+function bsideUI(){
+  const b=$('#rBS');if(!b)return;const tab=S.bible&&!CMP.on&&!S.hwp,on=!tab&&BSIDE.on;
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+  const t=tab?'늘성경을 사이드창으로 옮기기 (열어 둔 문서 옆에 나란히)':on?'늘성경 사이드창 닫기':'늘성경 사이드창 열기 (문서 옆에 나란히)';b.title=t;b.setAttribute('aria-label',t);
+}
+function bsideSync(){
+  const rd=$('#reader'),p=$('#bSide');if(!rd||!p)return;
+  const show=!!BSIDE.on&&!rd.hidden&&!rd.classList.contains('bible');
+  if(show!==BSIDE.shown){
+    BSIDE.shown=show;p.hidden=!show;rd.classList.toggle('bsideon',show);
+    if(show){bibleFrame();bsidePlace();requestAnimationFrame(bsidePlace);setTimeout(()=>{bsidePlace();try{bibleSyncKick();}catch(e){}},300);}
+    else bsideUnplace();
+    try{fabPlaceAll();}catch(e){}setTimeout(()=>{try{fabPlaceAll();}catch(e){}try{window.dispatchEvent(new Event('resize'));}catch(e){}},260);
+  }
+  bsideUI();
+}
+function bsideInit(){
+  const p=$('#bSide'),g=$('#bsGrip'),rd=$('#reader'),KEY='neul-bsidesz';let sz={};try{sz=JSON.parse(lsGet(KEY)||'{}')||{};}catch(e){}
+  const narrow=()=>matchMedia('(max-width:700px)').matches,save=()=>{try{lsSet(KEY,JSON.stringify(sz));}catch(e){}};
+  const apply=()=>{p.classList.toggle('dL',sz.side==='L');if(sz.w)p.style.setProperty('--bsw',sz.w+'px');else p.style.removeProperty('--bsw');if(sz.h)p.style.setProperty('--bsh',sz.h+'px');else p.style.removeProperty('--bsh');bsidePlaceSoon();};apply();
+  g.addEventListener('pointerdown',e=>{e.preventDefault();try{g.setPointerCapture(e.pointerId);}catch(_){}g.classList.add('drag');rd.classList.add('bsdrag');
+    const par=p.parentElement.getBoundingClientRect();
+    const mv=ev=>{const pr=p.getBoundingClientRect();
+      if(narrow())sz.h=Math.round(Math.max(130,Math.min(par.height*.8,pr.bottom-ev.clientY)));
+      else sz.w=Math.round(Math.max(280,Math.min(par.width*.8,p.classList.contains('dL')?ev.clientX-pr.left:pr.right-ev.clientX)));apply();};
+    const up=()=>{g.classList.remove('drag');rd.classList.remove('bsdrag');g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);save();try{fabPlaceAll();window.dispatchEvent(new Event('resize'));}catch(x){}bsidePlaceSoon();};
+    g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);});
+  g.addEventListener('dblclick',()=>{if(narrow())delete sz.h;else delete sz.w;apply();save();try{window.dispatchEvent(new Event('resize'));}catch(x){}});
+  $('#bsLR').addEventListener('click',()=>{sz.side=sz.side==='L'?'R':'L';apply();save();try{fabPlaceAll();window.dispatchEvent(new Event('resize'));}catch(x){}});
+  $('#bsX').addEventListener('click',()=>{BSIDE.on=false;bsideSync();});
+  $('#bsTab').addEventListener('click',()=>sideToTab());
+  $('#rBS').addEventListener('click',()=>{
+    if(S.hwp||CMP.on)return;
+    if(S.bible){bibleToSide();return;}
+    if(!S.doc)return;
+    if(BSIDE.on){BSIDE.on=false;bsideSync();return;}
+    BSIDE.on=true;if(TABS.includes(BIBLE_ID)){TABS=TABS.filter(x=>x!==BIBLE_ID);tabsSave();renderTabs();}   /* 사이드창으로 열면 탭에서는 뺀다(같은 창이라 두 군데에 둘 수 없다) */
+    bsideSync();
+  });
+  try{new MutationObserver(()=>bsideSync()).observe(rd,{attributes:true,attributeFilter:['class','hidden']});}catch(e){}
+  try{new ResizeObserver(()=>bsidePlaceSoon()).observe($('#bsSlot'));}catch(e){}
+  addEventListener('resize',bsidePlaceSoon);bsideUI();
+}
+async function bibleToSide(){
+  if(TBUSY||!S.bible||CMP.on||S.hwp)return;
+  let t=BSIDE.prevDoc;if(!tabsValid().includes(t)||!isDocTab(t))t=[...tabsValid()].reverse().find(isDocTab);
+  if(!t){toast('사이드창으로 옮기려면 먼저 문서를 하나 열어 두세요');return;}
+  TBUSY=true;
+  try{
+    await leaveTab();TABS=TABS.filter(x=>x!==BIBLE_ID);tabsSave();BSIDE.on=true;
+    await openDoc(t);
+    if(!S.doc){BSIDE.on=false;$('#reader').hidden=true;$('#shelf').hidden=false;renderCats();renderGrid();}
+  }finally{TBUSY=false;renderTabs();bsideSync();}
+}
+async function sideToTab(){
+  if(TBUSY||S.bible||!BSIDE.on)return;
+  if(tabsFull(BIBLE_ID)){toast(FULLMSG,'err');return;}
+  BSIDE.on=false;bsideSync();await openBibleTab();
+}
 async function openBibleTab(){
   if(S.bible||TBUSY)return;
   if(tabsFull(BIBLE_ID)){if(!S.doc&&!S.bible&&!S.hwp){const old=tabsValid().find(x=>x!==HWP_ID);TABS=TABS.filter(x=>x!==old);tabsSave();toast('탭이 가득 차서 가장 오래된 탭을 닫았습니다');}else{toast(FULLMSG,'err');return;}}
   TBUSY=true;
   try{await leaveTab();showBible();}finally{TBUSY=false;renderTabs();}
 }
-async function leaveTab(){if(S.bible){if(CMP.on)await cmpStop();hideBible();}else if(S.hwp)hideHwp();else if(S.doc)await closeReader(true);}
+async function leaveTab(){if(S.doc)BSIDE.prevDoc=S.doc.id;if(S.bible){if(CMP.on)await cmpStop();hideBible();}else if(S.hwp)hideHwp();else if(S.doc)await closeReader(true);}
 async function openHwpTab(){
   if(S.hwp||TBUSY||!HWP.open||(CMP.on&&(CMP.a===HWP_ID||CMP.b===HWP_ID)))return;
   TBUSY=true;
@@ -4549,6 +4636,7 @@ function cmpLayout(){
 }
 function cmpRelink(){if(CMP.pos.a&&CMP.pos.b)CMP.off=CMP.pos.b.i-CMP.pos.a.i;}
 function cmpShow(a,b){
+  if(a===BIBLE_ID||b===BIBLE_ID)BSIDE.on=false;
   Object.assign(CMP,{on:true,a,b,off:null,pos:{a:null,b:null},ready:{a:false,b:false},sent:{a:0,b:0},wait:{}});
   S.bible=true;const rd=$('#reader');$('#shelf').hidden=true;rd.hidden=false;rd.classList.remove('chrome','full');rd.classList.add('bible','cmp');rd.classList.toggle('cmpb',a===BIBLE_ID||b===BIBLE_ID);rd.classList.toggle('cmph',a===HWP_ID||b===HWP_ID);rd.classList.toggle('bfold',lsGet('neul-biblefold')==='1');
   {const p=$('#dictPane'),row=$('#bibleRow');if(p&&row&&p.parentNode!==row)row.insertBefore(p,row.firstChild);const mm=$('#moreMenu');if(mm&&row&&mm.parentNode!==row){mm.hidden=true;row.appendChild(mm);}}
@@ -6169,7 +6257,7 @@ function updateUndoUI(){if(S.undo.length>UNDO_MAX)S.undo.splice(0,S.undo.length-
 /* ----- 도구 팔레트 ----- */
 const WCFG={pen:{min:.5,max:10,step:.5},hl:{min:6,max:32,step:1},eraser:{min:6,max:48,step:1},tape:{min:8,max:52,step:1}};
 /* ----- 상단바 편집 / 접기 ----- */
-const BAR_DEF=[['side','썸네일·목차·검색','#rSide'],['title','문서 제목','.rtitle'],['grow','공백 (뒤쪽을 오른쪽으로 밀기)',null],['pager','쪽 번호 이동','.pager'],['zoom','확대·축소','.zoomg'],['lock','이동 고정','#bLock'],['tools','필기 도구 열기/닫기','#rTools'],['tts','소리 내어 읽기 (TTS)','#rTts'],['vf','음성 따라가기 (귀)','#rVf'],['dict','메모 및 번역 (받아쓰기)','#rDict'],['ai','AI 도우미 (요약 · 질문)','#rAi'],['tone','화면 조정 (진하기·밝기)','#rTone'],['mode','보기 방식 (스크롤 → 페이지 → 2장)','#rMode'],['find','본문 검색','#rFind'],['mark','북마크','#rMark'],['fold','상단바 접기','#rFold']];
+const BAR_DEF=[['side','썸네일·목차·검색','#rSide'],['title','문서 제목','.rtitle'],['grow','공백 (뒤쪽을 오른쪽으로 밀기)',null],['pager','쪽 번호 이동','.pager'],['zoom','확대·축소','.zoomg'],['lock','이동 고정','#bLock'],['tools','필기 도구 열기/닫기','#rTools'],['tts','소리 내어 읽기 (TTS)','#rTts'],['vf','음성 따라가기 (귀)','#rVf'],['dict','메모 및 번역 (받아쓰기)','#rDict'],['ai','AI 도우미 (요약 · 질문)','#rAi'],['bside','늘성경 사이드창 (문서 옆에 나란히)','#rBS'],['tone','화면 조정 (진하기·밝기)','#rTone'],['mode','보기 방식 (스크롤 → 페이지 → 2장)','#rMode'],['find','본문 검색','#rFind'],['mark','북마크','#rMark'],['fold','상단바 접기','#rFold']];
 let BAR=null,PAL=null;
 const PAL_DEF=[['pan','보기·글 선택','.tb[data-tool=pan]'],['pen','펜','.tb[data-tool=pen]'],['hl','형광펜','.tb[data-tool=hl]'],['eraser','지우개','.tb[data-tool=eraser]'],['text','글상자','.tb[data-tool=text]'],['note','메모지','.tb[data-tool=note]'],['tape','테이프','.tb[data-tool=tape]'],['finger','손가락 필기 켜기/끄기','#pFinger'],['undo','실행 취소·다시 실행','#palUndo'],['addpage','쪽 추가','#pAdd'],['camera','카메라 촬영 (현재 쪽)','#pCamera'],['photo','사진 넣기 (현재 쪽)','#pPhoto'],['shape','도형 넣기','#pShape'],['paste','붙여넣기 (복사한 개체)','#pPaste'],['jpg','JPG로 내보내기','#pJpg']];
 function palDefault(){return{order:PAL_DEF.map(x=>x[0]),hidden:['text','note','addpage','camera','photo','jpg']};}
@@ -6239,7 +6327,7 @@ function openPalPop(){
 }
 function palSave(){lsSet('neul-pal-v3',JSON.stringify(PAL));palApply();}
 function barDefault(){const narrow=innerWidth<560;return{order:BAR_DEF.map(x=>x[0]),hidden:narrow?['mark','zoom','title','fold']:['fold']};}
-function barLoad(){try{const j=JSON.parse(lsGet('neul-bar')||'null');if(j&&Array.isArray(j.order)){const keys=BAR_DEF.map(x=>x[0]);const order=j.order.filter(k=>keys.includes(k));const hid=(j.hidden||[]).filter(k=>keys.includes(k));for(const k of keys)if(!order.includes(k)){if(k==='tone'&&order.includes('tts'))order.splice(order.indexOf('tts')+1,0,k);else if(k==='vf'&&order.includes('tts'))order.splice(order.indexOf('tts')+1,0,k);else if(k==='tts'&&order.includes('tools'))order.splice(order.indexOf('tools')+1,0,k);else if(k==='dict'&&order.includes('vf'))order.splice(order.indexOf('vf')+1,0,k);else if(k==='ai'&&order.includes('dict'))order.splice(order.indexOf('dict')+1,0,k);else order.push(k);if(k==='fold')hid.push(k);}BAR={order,hidden:hid};if(lsGet('neul-barai')!=='1'){lsSet('neul-barai','1');if(hid.includes('ai')){BAR.hidden=hid.filter(k=>k!=='ai');lsSet('neul-bar',JSON.stringify(BAR));}}   /* 한 번만: 떠 있는 단추 시절에 숨겨진 AI 단추를 다시 보이게 */
+function barLoad(){try{const j=JSON.parse(lsGet('neul-bar')||'null');if(j&&Array.isArray(j.order)){const keys=BAR_DEF.map(x=>x[0]);const order=j.order.filter(k=>keys.includes(k));const hid=(j.hidden||[]).filter(k=>keys.includes(k));for(const k of keys)if(!order.includes(k)){if(k==='tone'&&order.includes('tts'))order.splice(order.indexOf('tts')+1,0,k);else if(k==='vf'&&order.includes('tts'))order.splice(order.indexOf('tts')+1,0,k);else if(k==='tts'&&order.includes('tools'))order.splice(order.indexOf('tools')+1,0,k);else if(k==='dict'&&order.includes('vf'))order.splice(order.indexOf('vf')+1,0,k);else if(k==='ai'&&order.includes('dict'))order.splice(order.indexOf('dict')+1,0,k);else if(k==='bside'&&order.includes('ai'))order.splice(order.indexOf('ai')+1,0,k);else order.push(k);if(k==='fold')hid.push(k);}BAR={order,hidden:hid};if(lsGet('neul-barai')!=='1'){lsSet('neul-barai','1');if(hid.includes('ai')){BAR.hidden=hid.filter(k=>k!=='ai');lsSet('neul-bar',JSON.stringify(BAR));}}   /* 한 번만: 떠 있는 단추 시절에 숨겨진 AI 단추를 다시 보이게 */
 return;}}catch(e){}BAR=barDefault();}
 function barEl(k){return k==='grow'?$('.rbar>.grow'):$(BAR_DEF.find(x=>x[0]===k)[2]);}
 function barApply(){
@@ -6250,7 +6338,7 @@ function barApply(){
 }
 function barSave(){lsSet('neul-bar',JSON.stringify(BAR));barApply();}
 let barWhich='top';
-const ROW_ICO={top:{vf:'ear',dict:'doc-edit',ai:'sparkle',tone:'sliders',side:'panel-left',title:'file',grow:'arrows-h',pager:'book',zoom:'plus',lock:'lock',finger:'hand',tools:'pen',mode:'page1',full:'expand',find:'search',mark:'bookmark',fold:'chev-up'},
+const ROW_ICO={top:{vf:'ear',dict:'doc-edit',ai:'sparkle',bside:'bible',tone:'sliders',side:'panel-left',title:'file',grow:'arrows-h',pager:'book',zoom:'plus',lock:'lock',finger:'hand',tools:'pen',mode:'page1',full:'expand',find:'search',mark:'bookmark',fold:'chev-up'},
  more:{},
  pal:{pan:'pointer',pen:'pen',hl:'highlighter',eraser:'eraser',text:'type',note:'note',tape:'tape',finger:'hand',undo:'undo',addpage:'file-plus',camera:'camera',photo:'photo',shape:'shape',paste:'paste',jpg:'photo-out'}};
 function barRender(){
@@ -8805,6 +8893,7 @@ function bindVf(){
    $('#dcSide').addEventListener('click',()=>{sz.side=sz.side==='R'?'L':'R';apply();save();try{fabPlaceAll();window.dispatchEvent(new Event('resize'));}catch(x){}});
    g.addEventListener('dblclick',()=>{if(narrow())delete sz.h;else delete sz.w;apply();save();});}
   edBind();
+  bsideInit();
   $('#dcTxt').addEventListener('click',dictExportTxt);
   {const pairs=[[$('#dcMore'),$('#dpMenu')]];const closeM=()=>pairs.forEach(([b,m])=>{m.hidden=true;b.setAttribute('aria-expanded','false');});
    pairs.forEach(([b,m])=>{b.addEventListener('click',e=>{e.stopPropagation();const was=!m.hidden;closeM();m.hidden=was;b.setAttribute('aria-expanded',String(!was));});m.addEventListener('click',()=>setTimeout(closeM,0));});
@@ -8949,7 +9038,7 @@ function moreDyn(){
   const rb=$('.rbar'),rr=rb.getBoundingClientRect(),barOn=getComputedStyle(rb).display!=='none';
   /* 상단바에 실제로 보이는 항목은 메뉴에 또 넣지 않는다. 뺐거나, 화면이 좁아 숨겨졌거나, 옆으로 밀려 가려진 항목만 메뉴 맨 위에 나타난다 */
   const vis=k=>{const e=barEl(k);if(!e||BAR.hidden.includes(k))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=rr.left-1&&r.right<=rr.right+1;};
-  const ks=['side','find','tts','vf','tools','tone','lock'].filter(k=>BAR.hidden.includes(k)||(k==='tone'&&barOn&&!vis('tone')));
+  const ks=['side','find','tts','vf','tools','tone','lock','bside'].filter(k=>BAR.hidden.includes(k)||(k==='tone'&&barOn&&!vis('tone')));
   for(const k of ks){const def=BAR_DEF.find(x=>x[0]===k),e=barEl(k);if(!e)continue;
     const b=el('button','',{type:'button'});b.innerHTML=ico(ROW_ICO.top[k]||'more')+'<span>'+def[1]+'</span>';b.classList.toggle('on',e.classList.contains('on'));
     b.addEventListener('click',()=>{$('#moreMenu').hidden=true;e.click();});d.appendChild(b);}
