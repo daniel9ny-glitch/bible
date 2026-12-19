@@ -2181,7 +2181,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v287 · 12-13 12:00</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v288 · 12-20 08:30</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -4885,7 +4885,8 @@ addEventListener('keyup',e=>{if((e.key==='ArrowDown'&&KB.dir>0)||(e.key==='Arrow
 addEventListener('blur',kbStop);
 for(const ev of['wheel','pointerdown','touchstart'])addEventListener(ev,()=>{if(KB.raf){KB.dir=0;KB.v=0;}},{passive:true,capture:true});
 function stepPage(d){if(S.mode==='flip'&&S.spread){const g=spreadGroup(S.cur);goTo(d>0?g[g.length-1]+1:g[0]-1);}else goTo(S.cur+d);}
-const fitScale=w=>{const sc=$('#scroller');const gutter=sc.clientWidth<600?12:32;return clamp((sc.clientWidth-gutter*2)/w,.35,1.9);};
+const fitScaleAt=(cw,w)=>{const gutter=cw<600?12:32;return clamp((cw-gutter*2)/w,.35,1.9);};
+const fitScale=w=>fitScaleAt($('#scroller').clientWidth,w);
 function sizePage(p){p.el.style.width=p.w*S.scale+'px';p.el.style.height=p.h*S.scale+'px';}
 function recalcTops(){for(const p of P)p.top=p.el.offsetTop;layoutDirty=false;}
 async function buildPages(){
@@ -9651,11 +9652,12 @@ function bindEvents(){
   const sc=$('#scroller');let tick=false;
   let userT=0;for(const ev of['wheel','touchstart','touchmove','pointerdown','keydown'])sc.addEventListener(ev,()=>{userT=performance.now();},{passive:true,capture:true});
   sc.addEventListener('scroll',()=>{lastScrollT=performance.now();try{if(S.mode!=='flip'&&(!VF.on||lastScrollT-userT<1500))vfPgBadge(true);}catch(e){}lockXKeep();if($('#miniMap').classList.contains('on'))try{miniPing();}catch(e){}if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;update();});},{passive:true});
-  const refit=debounce(()=>{if(!S.pdf||!P.length)return;if(S.hlock&&S.lockRel&&lockApply()){layoutDirty=true;update();return;}if(S.mode==='flip'&&S.hlock&&S.lockView){const v=S.lockView;if(Math.abs(S.scale-v.s)>.002)forceScale(v.s);sc.scrollLeft=v.l;sc.scrollTop=v.t;return;}if(S.mode==='flip'){const ns=flipScale(P[S.cur]);
+  let refitW=0;   /* 지난번 맞춤 때의 화면 너비: 직접 확대한 배율도 너비가 바뀌면(늘성경 사이드창·분할 화면) 같은 비율로 줄이고 늘린다 */
+  const refit=debounce(()=>{const ow=refitW;refitW=sc.clientWidth;if(!S.pdf||!P.length)return;if(S.hlock&&S.lockRel&&lockApply()){layoutDirty=true;update();return;}if(S.mode==='flip'&&S.hlock&&S.lockView){const v=S.lockView;if(Math.abs(S.scale-v.s)>.002)forceScale(v.s);sc.scrollLeft=v.l;sc.scrollTop=v.t;return;}if(S.mode==='flip'){const ns=flipScale(P[S.cur]);
       if(S.fit){if(Math.abs(ns-S.scale)>.003)setScale(ns,0,0);S.fitRef=ns;}
       else if(S.fitRef>0&&Math.abs(ns-S.fitRef)>.003){const z=S.scale/S.fitRef;S.fitRef=ns;setScale(clamp(z*ns,.1,6),0,0);}   /* 직접 확대했거나 고정을 푼 뒤에도 화면 크기가 바뀌면 보던 배율 비율을 유지한다 (분할 화면에서 쪽이 작게 남던 문제) */
       else if(!(S.fitRef>0))S.fitRef=ns;
-      return;}if(S.fit){const ns=fitScale(P[0].w);if(Math.abs(ns-S.scale)>.003)setScale(ns,0,0);}else{layoutDirty=true;update();}},160);   /* 화면 크기가 바뀔 때(폴더블 접기·펼치기, 분할 화면)는 보던 위쪽 가장자리를 기준으로 맞춘다. 가운데 기준이면 바뀐 높이 때문에 열 때마다 위치가 밀린다 */
+      return;}if(S.fit){const ns=fitScale(P[0].w);if(Math.abs(ns-S.scale)>.003)setScale(ns,0,0);}else{const cw=sc.clientWidth;if(ow>0&&cw>0&&Math.abs(ow-cw)>2){const f=fitScaleAt(cw,P[0].w)/fitScaleAt(ow,P[0].w);if(Math.abs(f-1)>.005){setScale(clamp(S.scale*f,.35,6),0,0);return;}}layoutDirty=true;update();}},160);   /* 화면 크기가 바뀔 때(폴더블 접기·펼치기, 분할 화면)는 보던 위쪽 가장자리를 기준으로 맞춘다. 가운데 기준이면 바뀐 높이 때문에 열 때마다 위치가 밀린다 */
   if(window.ResizeObserver)new ResizeObserver(refit).observe(sc);else addEventListener('resize',refit);
   addEventListener('pagehide',()=>{if(S.doc)flushSave();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.doc)flushSave();});
