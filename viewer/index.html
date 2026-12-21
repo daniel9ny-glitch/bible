@@ -735,7 +735,17 @@ dialog.pdlg{width:min(660px,calc(100vw - 20px));max-height:calc(100dvh - 20px);o
 .st-opts{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:6px 8px;border-radius:10px;background:var(--surface2)}
 .st-opts label{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
 .st-opts[hidden]{display:none}
-.st-list .dr{align-items:flex-start;border-top:1px solid var(--line);padding:8px 6px}
+.dcard{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;margin:6px 0;background:var(--surface2)}
+.dcard.sel{border-color:var(--accent)}
+.dfront{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+.dcard.sel .dfront{background:var(--accent-soft)}
+.dfront input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent);cursor:pointer}
+.dback{position:absolute;right:0;top:0;bottom:0;display:flex;width:148px;background:var(--surface2)}
+.dback button{flex:1;font-size:13.5px;font-weight:600;color:var(--fg2);background:transparent;border-left:1px solid var(--line)}
+.dback .dkp{color:var(--accent);background:var(--accent-soft)}
+.dback .ddl{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+.dup-bulk{display:flex;gap:8px;margin:0 0 10px}.dup-bulk .btn{flex:1;height:40px;font-weight:600;background:var(--surface)}.dup-bulk #dupBulkKeep{color:var(--accent)}
+.dup-set{margin-bottom:6px}.dup-set>summary{cursor:pointer;font-size:13px;color:var(--fg2);padding:6px 2px}
 .dth{flex:none;width:52px;height:70px;border-radius:5px;overflow:hidden;background:var(--surface2);display:grid;place-items:center;font-size:10px;color:var(--fg2);box-shadow:0 0 0 1px var(--line)}
 .dth img{width:100%;height:100%;object-fit:cover}
 .dinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--fg2)}
@@ -2013,10 +2023,10 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="gs-head"><h3>용량 관리</h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">미분류 자동 정리</div>
     <div class="st-seg" id="setClean" role="radiogroup" aria-label="미분류 자동 정리"><button type="button" role="radio" data-n="0">끔</button><button type="button" role="radio" data-n="14">14일</button><button type="button" role="radio" data-n="30">30일</button><button type="button" role="radio" data-n="60">60일</button></div>
-    <small class="st-hint">미분류에서 그 기간 동안 열거나 손대지 않은 문서를 휴지통으로 보냅니다. 필기·북마크·즐겨찾기가 있는 문서는 건드리지 않고, 휴지통은 30일 뒤 비워집니다.</small></div>
+    <small class="st-hint">미분류에서 그 기간 동안 열거나 손대지 않은 문서를 휴지통으로 보냅니다. 필기·북마크·즐겨찾기가 있는 문서는 건드리지 않고, 휴지통은 7일 뒤 비워집니다.</small></div>
   <div class="st-seg" id="stTab"><button type="button" role="radio" data-k="dup">중복 의심 파일</button><button type="button" role="radio" data-k="tmp">미분류·임시 파일 정리</button></div>
   <div class="st-opts" id="stOpts" hidden>
-    <button type="button" class="btn primary" id="stScan" style="height:36px;margin-bottom:6px">수동 검사 · 즉시 정리</button>
+    <details class="dup-set"><summary>검사 설정 (자동 처리 · 같은 책 기준)</summary>
     <b style="font-size:13px">자동 필터 설정</b>
     <label><input type="checkbox" data-o="run"> 문서가 들어오면 자동으로 중복 검사</label>
     <label><input type="checkbox" data-o="auto"> 내용이 완전히 같은 문서는 자동으로 휴지통</label>
@@ -2029,9 +2039,11 @@ html.kbo #reader{bottom:var(--kb,0px)}
     <div class="st-lab" style="margin-top:10px">기준 (위 조건 칸으로 끌어 넣거나, 눌러서 선택한 조건에 추가)</div>
     <div id="dupPal" class="dr-pal"></div>
     <small class="st-hint" id="dupRule"></small>
+    </details>
   </div>
   <p class="muted" id="stInfo" style="margin:10px 2px"></p>
   <div id="stList" class="st-list"></div>
+  <div class="dup-bulk" id="dupBulk" hidden><button type="button" class="btn danger" id="dupBulkDel"></button><button type="button" class="btn danger" id="dupBulkKeep"></button></div>
   <div class="actions"><button type="button" class="btn" id="stAll">모두 선택</button><button type="button" class="btn danger" id="stGo">휴지통으로</button></div>
 </div></dialog>
 <dialog id="dlgNote"><form id="fNote" class="dlg">
@@ -2181,7 +2193,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v288 · 12-20 08:30</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v292 · 12-22 08:40</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -3408,6 +3420,18 @@ $('#btnEmptyTrash').addEventListener('click',async()=>{
 $('#sugTrash').addEventListener('click',async()=>{if(S.catId!=='temp')return;const L=docsOf(S.catId).filter(d=>!d.seed);if(!L.length)return;if(confirm(`임시저장 ${L.length}개를 모두 휴지통으로 옮길까요?\n(휴지통에서 7일 안에는 되돌릴 수 있습니다)`))await trashDocs(L);});
 $('#sugAll').addEventListener('click',()=>{const L=docsOf(S.catId).filter(d=>d.sug);if(!L.length)return;const by={};for(const d of L)by[d.sug.l]=(by[d.sug.l]||0)+1;if(confirm('추천대로 정리할까요?\n\n'+Object.entries(by).map(([k,v])=>k+': '+v+'권').join('\n')+'\n\n(해당 이름의 카테고리가 없으면 새로 만듭니다)'))applySug(L);});
 $('#dupGo').addEventListener('click',()=>openStoreDlg('dup'));
+/* 알림 줄을 옆으로 밀면 하루 동안 숨긴다 */
+{const bar=$('#dupBar');let st=null;bar.style.touchAction='pan-y';
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||(e.pointerType==='mouse'&&e.button))return;st={x:e.clientX,y:e.clientY,mv:false,id:e.pointerId};});
+  bar.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!st.mv){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){st.mv=true;try{bar.setPointerCapture(e.pointerId);}catch(_){}}else if(Math.abs(dy)>10){st=null;return;}}
+    if(st.mv){bar.style.transition='none';bar.style.transform=`translateX(${dx}px)`;bar.style.opacity=String(Math.max(.25,1-Math.abs(dx)/(bar.offsetWidth*.7)));}});
+  const end=e=>{if(!st||e.pointerId!==st.id)return;const s0=st;st=null;if(!s0.mv)return;
+    const dx=e.clientX-s0.x;bar.style.transition='transform .18s ease,opacity .18s ease';
+    if(Math.abs(dx)>Math.min(110,bar.offsetWidth*.3)){bar.style.transform=`translateX(${dx>0?'110%':'-110%'})`;bar.style.opacity='0';
+      lsSet('neul-dupsnooze',String(Date.now()+24*36e5));setTimeout(()=>{bar.hidden=true;bar.style.transition='';bar.style.transform='';bar.style.opacity='';},190);toast('중복 문서 알림을 하루 동안 숨깁니다');}
+    else{bar.style.transform='';bar.style.opacity='';}};
+  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);}
 $('#storageBox').addEventListener('click',()=>openStoreDlg());
 $('#storageBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openStoreDlg();}});
 $('#tmpChip').addEventListener('click',()=>promoteTmp(S.doc));
@@ -3576,7 +3600,8 @@ async function dupRefresh(){
   if(dupRun){dupAgain=true;return;}dupRun=true;
   try{const g=await dupCandidates();S.dupN=g.length;dupBarUpd();}catch(e){console.warn(e);}finally{dupRun=false;if(dupAgain){dupAgain=false;dupRefresh();}}
 }
-function dupBarUpd(){const b=$('#dupBar');if(!b)return;const n=S.dupN||0;b.hidden=!n||!!S.q||!dupOpt('notify');if(n)$('#dupTxt').textContent=`같은 책으로 보이는 문서가 ${n}묶음 있습니다`;}
+const dupSnoozed=()=>(+lsGet('neul-dupsnooze')||0)>Date.now();   /* 알림 줄을 밀어서 치우면 하루 동안 숨긴다 (이 기기에만) */
+function dupBarUpd(){const b=$('#dupBar');if(!b)return;const n=S.dupN||0;b.hidden=!n||!!S.q||!dupOpt('notify')||dupSnoozed();b.style.transform='';b.style.opacity='';if(n)$('#dupTxt').textContent=`같은 책으로 보이는 문서가 ${n}묶음 있습니다`;}
 /* 수동 검사: 완전히 같은 문서는 (자동 옵션이 켜져 있으면) 바로 정리하고, 비슷한 후보는 묶음 수를 알려 준다 */
 const dupSoon=debounce(()=>{if(dupOpt('run'))dupRefresh();},1500);
 function errText(){const L=ERRLOG.all();if(!L.length)return '기록된 오류가 없습니다.';
@@ -3628,40 +3653,57 @@ async function openStoreDlg(startTab){
     if(tab==='big')return L.slice().sort((a,b)=>(b.size||0)-(a.size||0)).slice(0,30);
     return S.docs.filter(d=>(d.tmp||(!d.catId&&inLib(d)))&&!d.seed).sort((a,b)=>(b.size||0)-(a.size||0));};
   let dupG=null;
+  const fmtAt=t=>{if(!t)return '';const x=new Date(t),z=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${z(x.getMonth()+1)}-${z(x.getDate())} ${z(x.getHours())}:${z(x.getMinutes())}`;};
+  const keepY=async fn=>{const y=box.scrollTop;await fn();box.scrollTop=y;};
+  const dupReload=async()=>{try{dupG=await dupCandidates();S.dupN=dupG.length;dupBarUpd();}catch(x){}};
+  /* 한 번에 처리: kind 'del'=중복이라 삭제(휴지통), 'keep'=다른 책이라 남기기 */
+  const applyDup=async(L,kind)=>{
+    if(!L.length)return;
+    if(kind==='del'){const wk=[];for(const d of L)if(await hasWork(d))wk.push(d);
+      if(wk.length&&!confirm(`필기·북마크가 있는 문서 ${wk.length}권이 포함돼 있습니다.\n그래도 휴지통으로 옮길까요? (7일 안에 복원 가능)`))return;
+      await trashDocs(L);}
+    else{for(const d of L){const g=dupG.find(g=>g.some(r=>r.d.id===d.id));dupNotOne(d,g?g.map(r=>r.d):[d]);}toast(`${L.length}권을 남기는 문서로 정했습니다`);}
+    for(const d of L)pick.delete(d.id);
+    await keepY(async()=>{await dupReload();drawDup();});
+  };
+  let swOpen=null;const SWW=148;   /* 밀어서 나오는 버튼 3개 너비 */
+  const swSet=(f,x,anim)=>{f.style.transition=anim?'transform .18s ease':'none';f.style.transform=x?`translateX(${x}px)`:'';f._x=x;};
+  const swClose=()=>{if(swOpen){swSet(swOpen,0,true);swOpen=null;}};
   const drawDup=()=>{
-    box.replaceChildren();const dels=dupG.flat().filter(r=>!r.keep&&!r.work&&!r.pin);
-    $('#stInfo').textContent=dupG.length?`같은 책 후보 ${dupG.length}묶음 · 지울 후보 ${dels.length}권 (절대조건 중 하나 이상에 해당). 맨 위가 남기는 문서입니다. 남길 문서를 바꾸려면 '이 문서 남기기', 같은 책이 아닌 문서는 '이 문서는 다른 책'을 누르세요.`:'중복 후보가 없습니다.';
+    box.replaceChildren();swOpen=null;
+    $('#stInfo').textContent=dupG.length?`같은 책으로 보이는 문서 ${dupG.length}묶음 · 저장한 시각 순입니다. 카드를 왼쪽으로 밀면 [남기기] [삭제]가 나옵니다. 여러 권은 왼쪽 칸을 체크한 뒤 아래 버튼으로 한 번에 처리하세요.`:'중복 후보가 없습니다.';
     dupG.forEach((g,gi)=>{
-      const h=el('div','muted');h.style.cssText='padding:8px 6px 2px;font-weight:700';h.textContent=`묶음 ${gi+1}`;box.appendChild(h);
-      const k0=g[0].d;
-      for(const r of g){const l=el('label','dr'),c=el('input',null,{type:'checkbox'});
-        if(r.keep||r.work||r.pin){c.disabled=true;c.checked=false;}else{c.checked=pick.has(r.d.id);c.addEventListener('change',()=>{c.checked?pick.add(r.d.id):pick.delete(r.d.id);upd();});}
-        const th=el('div','dth');if(r.d.thumb){const im=el('img');im.src=r.d.thumb;im.alt='';im.draggable=false;th.appendChild(im);}else th.textContent='PDF';
-        const info=el('div','dinfo');
-        const cn=(catById(r.d.catId)||{}).name||(r.d.tmp?'임시저장':'미분류');
-        const same=(a,b,t)=>r.keep?'':(a===b?'':` ✗${t}`);
-        info.append(el('b',null,{text:(r.keep?'✔ 남김 · ':r.pin?'✔ 내가 남김 · ':r.work?'필기 있음 · ':'')+r.d.title}),
-          el('span',null,{text:`${r.d.pages||1}쪽${same(r.d.pages,k0.pages,'다름')} · ${fmtBytes(r.d.size||0)}${same(r.d.size,k0.size,'다름')}`}),
-          el('span',null,{text:`${cn} · 추가 ${fmtDate(r.d.created||0)}${r.d.fav?' · ★':''}`}),
-          el('em',null,{text:(r.why||'')}));
-        const ob=el('button','btn',{type:'button',text:'열어 보기'});ob.style.cssText='height:26px;font-size:12px;padding:0 8px;align-self:flex-start;margin-top:2px';ob.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();dlg.close();openDoc(r.d.id);});const nb=el('button','btn',{type:'button',text:'이 문서는 다른 책'});nb.style.cssText='height:26px;font-size:12px;padding:0 8px;align-self:flex-start;margin-top:2px;margin-left:6px';
-        nb.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();dupNotOne(r.d,g.map(x=>x.d));pick.delete(r.d.id);toast(`'${r.d.title}'은(는) 다른 책으로 표시했습니다`);try{dupG=await dupCandidates();S.dupN=dupG.length;dupBarUpd();}catch(x){}drawDup();});
-        const kb=el('button','btn',{type:'button',text:r.pin?'남김 해제':'이 문서 남기기'});kb.style.cssText=nb.style.cssText;
-        kb.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();
-          if(r.pin){dupKeepOne(r.d.id,false);toast('남김 표시를 해제했습니다');}
-          else{dupKeepOne(r.d.id,true);for(const o of g)if(o!==r&&!o.pin&&!o.work)pick.add(o.d.id);pick.delete(r.d.id);toast(`'${r.d.title}'을(를) 남기는 문서로 정했습니다. 나머지는 선택되었으니 [휴지통으로]를 누르세요`);}
-          try{dupG=await dupCandidates();S.dupN=dupG.length;dupBarUpd();}catch(x){}drawDup();});
-        const bw=el('div');bw.style.cssText='display:flex;flex-wrap:wrap';bw.append(ob,kb,nb);info.appendChild(bw);
-        l.append(c,th,info);box.appendChild(l);}
+      const h=el('div','muted');h.style.cssText='padding:10px 6px 4px;font-weight:700';h.textContent=`묶음 ${gi+1} · ${g.length}권`;box.appendChild(h);
+      const L=g.slice().sort((a,b)=>(a.d.created||0)-(b.d.created||0)||(a.d.id<b.d.id?-1:1));
+      for(const r of L){const d=r.d,card=el('div','dcard'),back=el('div','dback'),f=el('div','dfront');
+        const mk=(t,cls,fn)=>{const b=el('button',cls,{type:'button',text:t});b.addEventListener('click',e=>{e.stopPropagation();fn();});back.appendChild(b);};
+        mk('남기기','dkp',()=>applyDup([d],'keep'));mk('삭제','ddl',()=>applyDup([d],'del'));
+        const c=el('input',null,{type:'checkbox'});c.checked=pick.has(d.id);c.setAttribute('aria-label','선택');
+        c.addEventListener('click',e=>e.stopPropagation());c.addEventListener('change',()=>{c.checked?pick.add(d.id):pick.delete(d.id);card.classList.toggle('sel',c.checked);upd();});
+        card.classList.toggle('sel',c.checked);
+        const th=el('div','dth');if(d.thumb){const im=el('img');im.src=d.thumb;im.alt='';im.draggable=false;th.appendChild(im);}else th.textContent='PDF';
+        const info=el('div','dinfo'),cn=(catById(d.catId)||{}).name||(d.tmp?'임시저장':'미분류');
+        info.append(el('b',null,{text:d.title}),el('span',null,{text:`${d.pages||1}쪽 · ${fmtBytes(d.size||0)}`}),el('span',null,{text:`${cn}${d.fav?' · ★':''}${r.work?' · 필기 있음':''}`}),el('span',null,{text:`저장 ${fmtAt(d.created)}`}));
+        f.append(c,th,info);card.append(back,f);box.appendChild(card);
+        /* 밀기(터치·마우스 공통). 움직임이 거의 없으면 '눌러서 체크' */
+        let st=null;
+        f.addEventListener('pointerdown',e=>{if(e.target===c||(e.pointerType==='mouse'&&e.button))return;st={x:e.clientX,y:e.clientY,b:f._x||0,mv:false,id:e.pointerId};});
+        f.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+          if(!st.mv){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){st.mv=true;try{f.setPointerCapture(e.pointerId);}catch(_){}if(swOpen&&swOpen!==f)swClose();}else if(Math.abs(dy)>10){st=null;return;}}
+          if(st.mv)swSet(f,Math.max(-SWW,Math.min(0,st.b+dx)),false);});
+        const end=e=>{if(!st||e.pointerId!==st.id)return;const s0=st;st=null;
+          if(s0.mv){const open=(f._x||0)<-SWW/2;swSet(f,open?-SWW:0,true);swOpen=open?f:(swOpen===f?null:swOpen);}
+          else if(e.type==='pointerup'){if((f._x||0)<0){swClose();}else{if(swOpen)swClose();c.checked=!c.checked;c.dispatchEvent(new Event('change'));}}};
+        f.addEventListener('pointerup',end);f.addEventListener('pointercancel',end);}
     });
-    /* '다른 책'으로 표시한 문서 — 잘못 눌렀으면 되돌린다 */
+    /* '남기기'로 정한 문서 — 잘못 눌렀으면 되돌린다 */
     const ids=new Set();for(const k of dupActive(dupMap()))for(const i of k.split('|'))ids.add(i);
     const marked=S.docs.filter(d=>ids.has(d.id)&&!d.seed);
-    if(marked.length){const h=el('div','muted');h.style.cssText='padding:14px 6px 4px;font-weight:700';h.textContent=`'다른 책'으로 표시한 문서 ${marked.length}개`;box.appendChild(h);
+    if(marked.length){const h=el('div','muted');h.style.cssText='padding:14px 6px 4px;font-weight:700';h.textContent=`'남기기'로 정한 문서 ${marked.length}개`;box.appendChild(h);
       for(const d of marked){const row=el('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:4px 6px';
         const tt=el('span',null,{text:d.title});tt.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
         const ub=el('button','btn',{type:'button',text:'되돌리기'});ub.style.cssText='height:26px;font-size:12px;padding:0 8px';
-        ub.addEventListener('click',async()=>{dupUnmarkDoc(d.id);toast(`'${d.title}' 표시를 되돌렸습니다`);try{dupG=await dupCandidates();S.dupN=dupG.length;dupBarUpd();}catch(x){}drawDup();});
+        ub.addEventListener('click',()=>{dupUnmarkDoc(d.id);toast(`'${d.title}'을(를) 다시 중복 검사 대상으로 되돌렸습니다`);keepY(async()=>{await dupReload();drawDup();});});
         row.append(tt,ub);box.appendChild(row);}}
     upd();
   };
@@ -3678,11 +3720,17 @@ async function openStoreDlg(startTab){
       l.append(c,t,z);box.appendChild(l);}
     upd();
   };
-  const upd=()=>{const n=pick.size;$('#stGo').textContent=n?`${n}개 휴지통으로`:'휴지통으로';$('#stGo').disabled=!n;};
+  const upd=()=>{const n=pick.size,bulk=$('#dupBulk'),act=$('#stGo').parentElement;
+    bulk.hidden=!(tab==='dup'&&n);act.hidden=tab==='dup';
+    if(tab==='dup'){$('#dupBulkDel').textContent=`전체 삭제 (${n})`;$('#dupBulkKeep').textContent=`전체 남기기 (${n})`;return;}
+    $('#stAll').hidden=false;$('#stGo').textContent=n?`${n}개 휴지통으로`:'휴지통으로';$('#stGo').disabled=!n;};
+  $('#dupBulkDel').onclick=()=>applyDup(S.docs.filter(d=>pick.has(d.id)),'del');
+  $('#dupBulkKeep').onclick=()=>applyDup(S.docs.filter(d=>pick.has(d.id)),'keep');
   for(const b of $$('#stTab button'))b.setAttribute('aria-checked',String(b.dataset.k===tab));
-  $('#stTab').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;tab=b.dataset.k;pick.clear();for(const x of $$('#stTab button'))x.setAttribute('aria-checked',String(x===b));$('#stOpts').hidden=tab!=='dup';if(tab==='dup'){box.replaceChildren(el('p','muted',{text:'찾는 중…'}));dupCandidates().then(g=>{dupG=g;for(const grp of g)for(const r of grp)if(!r.keep&&!r.work)pick.add(r.d.id);if(tab==='dup')drawDup();});}else draw();};
-  $('#stAll').onclick=()=>{if(tab==='dup'){if(!dupG)return;const c=dupG.flat().filter(r=>!r.keep&&!r.work&&!r.pin);if(pick.size===c.length)pick.clear();else for(const r of c)pick.add(r.d.id);drawDup();return;}const L=rows();if(pick.size===L.length)pick.clear();else for(const d of L)pick.add(d.id);draw();};
-  $('#stGo').onclick=async()=>{const L=S.docs.filter(d=>pick.has(d.id));if(!L.length)return;dlg.close();await trashDocs(L);S.dupN=0;dupBarUpd();dupRefresh();};
+  $('#stTab').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;tab=b.dataset.k;pick.clear();for(const x of $$('#stTab button'))x.setAttribute('aria-checked',String(x===b));$('#stOpts').hidden=tab!=='dup';if(tab==='dup'){box.replaceChildren(el('p','muted',{text:'찾는 중…'}));dupCandidates().then(g=>{dupG=g;if(tab==='dup')drawDup();});}else draw();};
+  $('#stAll').onclick=()=>{if(tab==='dup')return;const L=rows();if(pick.size===L.length)pick.clear();else for(const d of L)pick.add(d.id);draw();};
+  $('#stGo').onclick=async()=>{const L=S.docs.filter(d=>pick.has(d.id));if(!L.length)return;
+    dlg.close();await trashDocs(L);S.dupN=0;dupBarUpd();dupRefresh();};
   for(const c of $$('#stOpts input'))c.checked=dupOpt(c.dataset.o);
   let actR=0;
   const dlist=()=>{const R=dupRules(),V=R.filter(r=>r.length);$('#dupRule').textContent=V.length?`지금 절대조건 ${V.length}개 (하나라도 해당하면 걸러냅니다)\n`+V.map((r,i)=>(i+1)+'. '+r.map(k=>DUPC.find(c=>c.k===k).n).join(' + ')).join('\n'):'조건이 없습니다. 아래 [＋ 절대조건 추가]로 만드세요.';return R;};
@@ -3718,12 +3766,6 @@ async function openStoreDlg(startTab){
   $('#stOpts').hidden=true;
   const cl=()=>{for(const b of $$('#setClean button'))b.setAttribute('aria-checked',String(+b.dataset.n===cleanDays()));};cl();
   $('#setClean').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b)return;lsSet('neul-clean',b.dataset.n);cl();if(+b.dataset.n)autoClean();};
-  $('#stScan').onclick=async()=>{
-    loading(true);let g;try{await dupAuto(true);g=await dupCandidates();}catch(e){console.error(e);}finally{loading(false);}
-    const rows=[];for(const grp of g||[])for(const r of grp)if(!r.keep&&!r.work)rows.push({d:r.d,keep:grp[0].d});
-    if(!rows.length){toast('검사 완료: 정리할 중복 문서가 없습니다');S.dupN=(g||[]).length;dupBarUpd();pick.clear();$('#stTab button[data-k=dup]').click();return;}
-    if(!confirm(`중복으로 보이는 문서 ${rows.length}권을 휴지통으로 옮길까요?\n(필기·북마크가 있는 문서는 제외, 7일 안에 복원 가능)\n\n아래 목록에서 하나씩 확인하고 싶으면 [취소]를 누르세요.`)){pick.clear();for(const r of rows)pick.add(r.d.id);$('#stTab button[data-k=dup]').click();return;}
-    await dupTrashRows(rows);toast(`${rows.length}권을 휴지통으로 옮겼습니다`);pick.clear();dupRefresh();$('#stTab button[data-k=dup]').click();};
   $('#stOpts').onchange=e=>{const c=e.target.closest('input[data-o]');if(!c)return;lsSet('neul-dupo-'+c.dataset.o,c.checked?'1':'0');
     if(['auto','run','loose','notify'].includes(c.dataset.o)){dupBarUpd();return;}pick.clear();$('#stTab button[data-k=dup]').click();dupSoon();};
   draw();dlg.showModal();$('#stTab button[data-k="'+(startTab||'dup')+'"]').click();if(false)$('#stTab button[data-k="'+startTab+'"]').click();
