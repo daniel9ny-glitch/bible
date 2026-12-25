@@ -2193,7 +2193,7 @@ html.kbo #reader{bottom:var(--kb,0px)}
   <div class="actions"><button type="button" class="btn" data-close autofocus>닫기</button></div>
 </div></dialog>
 <dialog id="dlgSet"><div class="dlg gs">
-  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v292 · 12-22 08:40</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
+  <div class="gs-head"><h3>설정 <small style="font-weight:400;color:var(--fg2);font-size:12px" id="verTag">v293 · 12-25 15:40</small></h3><button type="button" class="icon-btn" data-close aria-label="닫기"><span data-i="x"></span></button></div>
   <div class="st-sec"><div class="st-lab">화면 테마</div>
     <div class="st-seg" id="setTheme" role="radiogroup" aria-label="화면 테마"><button type="button" role="radio" data-t="auto">시스템</button><button type="button" role="radio" data-t="light">라이트</button><button type="button" role="radio" data-t="dark">다크</button></div>
     <div class="st-lab" style="margin-top:14px">테마 색</div><div class="pal-row" id="setPal" role="radiogroup" aria-label="테마 색"></div></div>
@@ -9757,6 +9757,7 @@ const G_CLIENT_ID='1018031801622-cn7l0cto7jvjbn273ktnnfokg01smj6i.apps.googleuse
 const G_SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const GK={tok:'neul-gtoken',hint:'neul-ghint',on:'neul-gsync',blob:'neul-gblob',time:'neul-gtime',dirty:'neul-gdirty'};
 let SYNC={docs:{},cats:0};            /* 항목별 '마지막 변경 시각' (기기끼리 비교용) */
+let gSilentFail=0,gReqSilent=false;   /* 조용한 로그인 확인이 실패하면 5분 동안 다시 시도하지 않는다(로그인 창이 계속 떴다 사라지는 것 방지) */
 let gTok=null,gClient=null,gWaiters=[],gSilentUntil=0,gLastErr='',gBusy=false,gBusyAt=0,gTimer=0,gStatusEl=null;
 const gOn=()=>lsGet(GK.on)==='1';
 const gBlobOn=()=>lsGet(GK.blob)!=='0';
@@ -9789,7 +9790,7 @@ function gLoadScript(){
     let n=0;const t=setInterval(()=>{if(ok()){clearInterval(t);res();}else if(++n>150){clearInterval(t);rej(new Error('구글 로그인 스크립트를 불러오지 못했습니다'));}},100);
   });
 }
-function gWake(tok,err){const w=gWaiters;gWaiters=[];for(const x of w){try{err?x.rej(err):x.res(tok);}catch(e){}}}
+function gWake(tok,err){if(err&&gReqSilent)gSilentFail=Date.now()+5*60*1000;else if(!err)gSilentFail=0;gReqSilent=false;const w=gWaiters;gWaiters=[];for(const x of w){try{err?x.rej(err):x.res(tok);}catch(e){}}}
 const NAT_SCOPES=[G_SCOPE];
 async function gNativeToken(interactive){   /* 앱에서는 구글 웹 로그인 창 대신 안드로이드 구글 승인 화면을 쓴다 */
   if(gSignedIn())return gTok.access_token;
@@ -9801,6 +9802,7 @@ async function gNativeToken(interactive){   /* 앱에서는 구글 웹 로그인
 function gGetToken(interactive){
   if(NAT)return gNativeToken(interactive);
   return new Promise(async(res,rej)=>{
+    if(!interactive&&!gSignedIn()&&Date.now()<gSilentFail){rej(new Error('로그인이 풀렸습니다 — 다시 로그인해 주세요'));return;}
     try{await gLoadScript();}catch(e){rej(e);return;}
     if(!gClient){
       gClient=google.accounts.oauth2.initTokenClient({client_id:G_CLIENT_ID,scope:G_SCOPE,hint:gHint(),
@@ -9816,6 +9818,7 @@ function gGetToken(interactive){
     const me={res,rej};gWaiters.push(me);
     setTimeout(()=>{if(gWaiters.includes(me))gWake(null,new Error('로그인 응답이 없습니다 (시간 초과)'));},interactive?120000:20000);
     if(gWaiters.length>1)return;
+    gReqSilent=!interactive;
     try{gClient.requestAccessToken({prompt:interactive?'':'none'});}catch(e){gWake(null,new Error('로그인을 시작할 수 없습니다'));}
   });
 }
@@ -10487,7 +10490,7 @@ async function gBgRun(){
         if(d.type==='pdf'){delete d.thumb;gThumbTried.delete(id);await DB.putRaw('docs',id,d);gThumbTried.add(id);try{await gMakeThumb(d,buf);}catch(x){logErr('gBgRun',x);}}
         syncSave();ok++;gBg.done++;
         if(Date.now()-lastPaint>2500){lastPaint=Date.now();try{if(!$('#shelf').hidden)renderGrid();}catch(x){}}
-      }catch(err){if(gFatal(err)){stopped=true;break;}logErr('gBgRun',err);gBg.done++;}
+      }catch(err){if(gFatal(err)){stopped=true;if(/로그인/.test(err.message||''))gLastErr=err.message;break;}logErr('gBgRun',err);gBg.done++;}
     }
   }finally{gBg.run=false;gBadge();}
   if(!gBg.q.size){gBg.done=0;gBg.total=0;}
